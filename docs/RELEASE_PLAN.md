@@ -1,0 +1,150 @@
+# Release Plan — Rustplatypus 1.0.0
+
+## A. RULES
+
+- Gameplay simulation stays on the 2D plane at fixed 60 Hz; src/render3d.rs is presentation only. Level data stays static Rust data.
+- No binary assets: graphics are procedural (macroquad shapes/meshes), audio is synthesized in src/audio.rs.
+- Keep #![forbid(unsafe_code)], edition 2024, macroquad 0.4.16. NEVER add a dependency, delete a file, change the logical resolution, or break an existing save-file key without asking me first.
+- Every UI string MUST be Bahasa Indonesia.
+- Every new gameplay rule MUST get a unit test. Existing tests may change only when the behavior change is intentional; state which and why.
+- Verify before declaring done: cargo fmt, cargo clippy --all-targets -- -D warnings, cargo test, cargo build --release. Quote the real results. You cannot see the game window: NEVER claim a visual looks good; instead list what I should check by eye.
+- Performance target: 60 FPS with 40 enemies + 300 bullets + 600 particles. Cap particles, reuse buffers.
+- Do NOT run git commit/push/reset. Touch only files the current task needs. Do only the current task.
+- After each step output: ✅ <what was completed>.
+- Stop and ask before: adding any dependency, deleting any file, breaking any save format.
+
+## B. RELEASE TARGETS
+
+- Sectors: 6 (existing 3 + "Badai Ion", "Kuburan Armada", "Gerbang Hitam"). Each: unique palette, unique backdrop feature, 10-14 spawn events, one boss, rising difficulty, a calm wave before the boss.
+- Player ships: 3 with distinct stats and 3D models: Platypus (balanced), Kilat (fast, 70 HP), Benteng (heavy, 140 HP, slow).
+- Enemies: 8 kinds + Drone. Scout, Weaver, Hunter, Gunner (existing behaviors); Diver (telegraphs then dashes); Bomber (drops slow mines); Tank (6 HP, 3-way spread); Carrier (12 HP, releases 3 Drones). Each has a unique silhouette, HP, speed, score, hit flash.
+- Obstacles: Asteroid (large splits into 2 small), Space Mine (arms when ship is near, area blast), Laser Gate (telegraphed on/off beam, indestructible), Wreck Wall (indestructible, has a gap).
+- Bosses: 6, each with a unique 3D model and size, 3 phases with new attacks per phase, phase-change invulnerability flash, every attack telegraphed >= 0.5 s and always survivable, death sequence, guaranteed upgrade drop. 3 new BossPatterns: Beam, Summoner, Charge.
+- Graphics: thruster flames + trails, bullet glow, muzzle flash, hit flash, debris explosions, ship banking, per-sector backdrop features, low-HP vignette, floating score/combo popups.
+- Audio: synthesized music loop per sector + boss theme; separate music and SFX volume.
+- UI/UX: letterboxed scaling, animated main menu, ship select, sector select with saved progress, full HUD, tutorial hints in sector 1, pause menu, level-complete screen with rank, game-over stats, ending screen, settings with difficulty (Mudah/Normal/Sulit).
+- Release: tuned release profile, saves in OS user-data dir (std only), no panics in runtime paths, README, CHANGELOG, version 1.0.0.
+
+## C. TASKS 2-7
+
+### Task 2 — Player ships + enemy roster
+
+- [x] Add a `ShipSpec` table (name, speed, max health, fire-interval multiplier, starting bombs, palette) for Platypus, Kilat (70 HP) and Benteng (140 HP).
+- [x] `Game` stores the selected `ShipId` (default Platypus); temporary debug-only 1/2/3 keys on the main menu pick a hull.
+- [x] Give each ship its own procedural 3D model in `src/render3d.rs` (different wing planform, nose and engine count); hitbox stays `PLAYER_SIZE`.
+- [x] Add the remaining enemy kinds to the `EnemyKind` data table: Diver (telegraph then dash), Bomber (drops heavy shots), Tank (6 HP, 3-way spread), Carrier (12 HP, releases 3 Drones once), plus the Drone spawned by Carrier.
+- [x] Give every enemy kind a unique silhouette, HP, speed, score, hit flash (0.08 s) and explosion size.
+- [x] Enemy bullet kinds Round, Needle (fast) and Heavy (slow, large), distinct from player bullets in colour and shape.
+- [x] Unit tests for each new enemy rule: Diver telegraph/dash timing, Tank six hits and spread, Carrier exactly three drones once, Bomber drop cadence, per-kind HP/score.
+- [x] Unit tests for ship stats: max health, speed, fire rate, bombs, palette, shared hitbox.
+- [x] Keep gameplay on the 2D plane at fixed 60 Hz.
+
+### Task 3 — Obstacles + 6 sectors
+
+- [x] Asteroid: 4 HP large that spins and splits into two 2 HP small rocks; 20 contact damage.
+- [x] Space Mine: drifts with the world, arms 0.6 s after the ship comes within 140 px, then blasts in a 90 px radius; destroyable by bullets.
+- [x] Laser Gate: two emitters with an off/warning (0.8 s, flashing)/on (1.2 s) beam; indestructible.
+- [x] Wreck Wall: indestructible, gap always at least 3x `PLAYER_SIZE`.
+- [x] Player bullets are absorbed by indestructible hazards; all obstacle damage goes through the existing invulnerability timer.
+- [x] Level data model gains obstacle spawn events next to waves and a `Backdrop` enum field (values only; drawn in Task 5).
+- [x] Six sectors: Nebula Fajar, Sabuk Asteroid, Inti Galaksi, Badai Ion, Kuburan Armada, Gerbang Hitam.
+- [x] Every sector: unique palette, unique backdrop feature, 10-14 spawn events, one boss, `scroll_scale` rising 1.0 to 1.4, at least one new enemy kind or obstacle, and a calm gap of at least 4 s before the boss. Sector 6 clears the run.
+- [x] Unit tests: asteroid split count, mine arm radius + single blast, gate telegraph/active windows, wall gap always wide enough to fly through, sector data invariants and an unavoidable-layout (gap overlap) check.
+
+### Task 4 — Bosses
+
+- [x] `BossSpec` gained per-boss width/height (hitbox) and a `BossModel` id.
+- [x] Six bosses, each with a unique 3D model and hitbox: MATA FAJAR, PENJELAJAH SABUK, JANTUNG GALAKSI, RATU PETIR, KAPAL INDUK, PENJAGA SINGULARITAS. Health 2500 to 7000.
+- [x] Three phases per boss at 66%/33% health, with a different attack per phase; phase 3 mixes in the previous pattern, and the last boss runs Charge, Gate then Spiral.
+- [x] Phase-change invulnerability (1.0 s) with a flash, `PhaseChange` sfx and a firing pause.
+- [x] Every attack telegraphed for at least 0.5 s; every gate wall keeps a gap of at least 2x `PLAYER_SIZE`; no pattern may exceed 150 live bullets (runtime cap and test).
+- [x] Death sequence: ~2 s of staggered explosions, screen flash, all enemy bullets cleared, guaranteed WeaponUpgrade drop, then the level-clear flow.
+- [x] Added the three new `BossPattern` variants: Beam (0.8 s warning line, then a sweeping live beam), Summoner (drones plus a radial burst) and Charge (wind-up, dash across the screen, return).
+- [x] Intro warning banner names the boss; the health bar shows the name, phase and three phase markers.
+- [x] Unit tests: telegraph window >= 0.5 s, phase transitions at the health boundaries, invulnerability and pause on phase change, gate gap width, bullet cap, charge dash, beam warning/live, drone release, guaranteed drop on death, unique models/plans/hitboxes.
+
+### Task 5 — Graphics + audio
+
+- [x] Thruster flames and trails, bullet glow, muzzle flash, hit flash, debris explosions, ship banking.
+- [x] Per-sector backdrop feature for all six sectors; low-HP vignette; floating score/combo popups.
+- [x] Cap particles and reuse their buffers to hold 40 enemies + 300 bullets + 600 particles at 60 FPS.
+- [x] Synthesised music loop per sector plus a boss theme, all generated in `src/audio.rs`.
+- [x] Separate music and SFX volume settings, persisted without changing existing save keys.
+- [x] Unit tests for particle caps/pool reuse and for volume scaling of generated buffers.
+
+### Task 6 — UI/UX
+
+- [ ] Letterboxed scaling of the fixed 1280x720 logical resolution.
+- [ ] Animated main menu and ship select.
+- [ ] Sector select with saved progress.
+- [ ] Full HUD.
+- [ ] Tutorial hints in sector 1.
+- [ ] Pause menu, level-complete screen with rank, game-over stats, ending screen.
+- [ ] Settings with difficulty (Mudah/Normal/Sulit).
+- [ ] All UI strings in Bahasa Indonesia.
+- [ ] Unit tests for the non-visual rules: rank thresholds, difficulty modifiers, progress save/load, letterbox scale math.
+
+### Task 7 — Release readiness
+
+- [ ] Tuned release profile in `Cargo.toml`.
+- [ ] Saves moved to the OS user-data directory using only std.
+- [ ] No panics in runtime paths (audit `unwrap`/`expect`/indexing).
+- [ ] README updated, CHANGELOG added, version bumped to 1.0.0.
+- [ ] Performance check against 40 enemies + 300 bullets + 600 particles at 60 FPS.
+- [ ] Final run of fmt, clippy `-D warnings`, test, release build.
+
+## D. PROGRESS LOG
+
+### Task 1 — Release plan + enemy data foundation (done)
+- `docs/RELEASE_PLAN.md` written; `EnemyKind` data table, enemy health/hit flash and per-`BulletKind` damage landed.
+- Verification: fmt clean, clippy `-D warnings` clean, 94 tests, release build clean.
+
+### Task 2 — Player ships + enemy roster (done)
+- `ShipId`/`ShipSpec` table (name, speed, max health, fire-rate multiplier, starting bombs, palette) for Platypus, Kilat and Benteng; the hitbox stays `PLAYER_SIZE` for every hull.
+- `Game` stores the selected hull (default Platypus); debug-only 1/2/3 keys on the main menu pick it, with a `KAPAL:` line showing the choice.
+- Three distinguishable procedural ship models: swept wings + two engines (Platypus), delta wings + one engine + long nose (Kilat), broad wings + three engines + stub nose (Benteng).
+- Enemy roster completed: Diver, Bomber, Tank, Carrier and Drone with HP/speed/score; Carrier returns exactly three Drones once; Bomber drops Heavy shots; Tank fires a Needle spread.
+- Enemy bullet kinds Round, Needle and Heavy, each with its own colour, shape and hitbox.
+- White hit flash shortened to 0.08 s; explosion radius now scales with the enemy kind.
+- Level scripts, bosses, menus (beyond the debug picker) and audio untouched; the new kinds become spawnable in Task 3.
+- Verification: fmt clean, clippy `-D warnings` clean, 115 tests, release build clean.
+
+### Task 3 — Obstacles + 6 sectors (done)
+- New `src/entities/obstacle.rs`: one `Obstacle` struct covering Asteroid, SpaceMine, LaserGate and WreckWall, with its own timers, solid rects and collision queries.
+- Asteroid 4 HP splits into two 2 HP rocks, spins, and deals 20 contact damage; the renderer draws cracks as its health drops.
+- Space Mine arms 0.6 s after the ship comes within 140 px, blasts in a 90 px radius for 30 damage, and can be shot down in two hits.
+- Laser Gate cycles off (1.0 s) / warning (0.8 s, flashing) / on (1.2 s); the live beam damages the ship and absorbs bullets.
+- Wreck Wall leaves a gap clamped to at least 3x `PLAYER_SIZE` and deals 20 on contact.
+- Bullets are absorbed by indestructible hazards; obstacle damage runs through `damage_player`, so the invulnerability window applies.
+- Level model gains `obstacles: &'static [ObstacleSpec]` with its own runner, plus a `Backdrop` enum (values only, drawn in Task 5).
+- Three new sectors (Badai Ion, Kuburan Armada, Gerbang Hitam) bring the roster to six: 6 themed palettes, `scroll_scale` 1.0/1.08/1.16/1.24/1.32/1.40, 10-14 spawn events each, each sector introducing a new kind or hazard, and a 4 s+ calm gap before every boss. Sectors 4-6 use the three existing boss patterns as placeholders; their boss times moved slightly later to make room for the scripts.
+- Changed existing behaviour, deliberately: the L2/L3 scroll scales dropped to 1.08/1.16 to make the ramp end at 1.4, the L1/L2/L3 boss times moved to 27.5/30.0/28.5 for the calm gap, and the boss-pattern uniqueness test now covers only the first three sectors until Task 4.
+- Verification: fmt clean, clippy `-D warnings` clean, 136 tests, release build clean.
+
+### Task 4 — Bosses (done)
+- `BossSpec` now carries `width`/`height`, a `BossModel` and a `[BossPattern; 3]` phase plan; the old global `BOSS_WIDTH`/`BOSS_HEIGHT` constants are gone.
+- Six silhouettes: spiked sun (MATA FAJAR), long cruiser (PENJELAJAH SABUK), crystal heart (JANTUNG GALAKSI), crowned lightning queen (RATU PETIR), flat carrier deck (KAPAL INDUK) and accretion-ring singularity (PENJAGA SINGULARITAS). Health rises 2500 → 3200 → 4200 → 5200 → 6000 → 7000.
+- New patterns: Beam (0.8 s warning line aimed at the ship, then a 0.45 s live beam that sweeps down), Summoner (two drones plus a radial burst) and Charge (0.8 s wind-up, dash to `BOSS_CHARGE_LEFT_X`, fly back). Phase 3 of every pattern mixes in the phase-1 attack; the final boss runs Charge → Gate → Spiral.
+- Every attack winds up for at least 0.5 s; the boss glows and brightens its rim while the telegraph runs, and the beam shows a dashed warning line before it fires.
+- Phase change: 1.0 s invulnerability with a white shield flicker, a screen flash, the `PhaseChange` sfx and a full firing pause.
+- Death: about 2 s of staggered explosions, a screen flash, all enemy bullets cleared, a guaranteed `WeaponUpgrade` pickup and then the existing level-clear flow.
+- Boss bar shows the name, current phase and three phase pips; the intro warning now names the boss.
+- Fairness: gate gaps measured between shot edges stay above two ship widths in every phase, and the world caps live boss bullets at `BOSS_MAX_BULLETS` at runtime as well as in tests.
+- Tests changed on purpose: `the_first_three_bosses_attack_differently` became model/plan/hitbox tests (sectors 4-6 are real bosses now), `boss_stations_keep_the_hitbox_on_screen` reads each boss's own height, and the playing boss tests now wait out the phase-change invulnerability and the death sequence.
+- Verification: fmt clean, clippy `-D warnings` clean, 147 tests, release build clean.
+
+### Task 5 — Graphics + audio polish (done)
+- New `src/vfx.rs`: a fixed pool of `MAX_PARTICLES = 600` particles (swap-remove retire, deterministic jitter, no allocation while spawning or updating) plus a 32-slot popup pool. Spawning past the cap drops the particle instead of growing the pool.
+- Particle styles: fading trail dots, muzzle flashes, impact sparks, tumbling debris shards and expanding smoke. The whole pool draws as one pre-sized mesh in a single draw call.
+- Player and enemies now leave thruster trails; player bullets/enemy bullets gained faint layered halo orbs so they read against any glow (no shaders).
+- Explosions gained a shockwave ring and mesh debris shards, both scaled by victim size; the boss death sequence, bomb and mine blasts also feed the particle pool.
+- The ship banks into a climb or dive (`draw_player(..., bank)`), with a flickering exhaust plume; the bank is purely visual and the hitbox never rotates.
+- Floating `+300` and `x4` popups drift up and fade on every kill; a red vignette pulses in from the screen edges below 35% hull.
+- Backdrops drawn in the sky pass from `Level.backdrop`: extra soft clouds (Nebula Fajar), dark drifting rocks (Sabuk Asteroid), a pulsing core glow (Inti Galaksi), jagged lightning flashes (Badai Ion), drifting hull silhouettes (Kuburan Armada) and a black disc with a lensing ring (Gerbang Hitam). All are dim on purpose and sit behind the stars so gameplay objects stay brightest.
+- Draw order changed on purpose: particles now draw above ships but bullets draw last, so no cloud can ever hide an enemy bullet.
+- Audio: seven synthesized loops, one 8-beat loop per sector with its own key and tempo (84 → 128 BPM) plus a faster lower boss theme, each with matching start/end amplitude for a seamless wrap. `Audio::play_music` stops the previous track and ignores repeats so a re-cue does not restart the loop.
+- Music switches on sector start (queued by `Playing`, drained by `Game`/`main`) and on boss arrival. Menus stay silent, as before.
+- `Settings.music_volume` (default 0.6) sits next to `sfx_volume`, saved as a new `music=` key; files without the key load with the default, so old saves still work. The settings UI is Task 6.
+- New tests: particle pool cap (direct spawns and repeated explosions), recycling of dead particles, popup cap, popups/cues on kills and boss arrival, clean loops for all seven music buffers, distinct sector keys/tempos, music gain scaling/clamping, and old settings files without `music_volume`.
+- Untouched: every gameplay rule, hitbox, spawn script, score value and save key.
+- Verification: fmt clean, clippy `-D warnings` clean, 160 tests, release build clean.

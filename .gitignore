@@ -1,0 +1,7 @@
+/target
+.freebuff/
+/highscore.txt
+/settings.txt
+
+platypus-rs.xml
+graphify-out/
