@@ -136,6 +136,8 @@
 - Fairness: gate gaps measured between shot edges stay above two ship widths in every phase, and the world caps live boss bullets at `BOSS_MAX_BULLETS` at runtime as well as in tests.
 - Tests changed on purpose: `the_first_three_bosses_attack_differently` became model/plan/hitbox tests (sectors 4-6 are real bosses now), `boss_stations_keep_the_hitbox_on_screen` reads each boss's own height, and the playing boss tests now wait out the phase-change invulnerability and the death sequence.
 - Verification: fmt clean, clippy `-D warnings` clean, 147 tests, release build clean.
+- Re-checked in this session: no code change was needed. `BossSpec` carries width/height/model/three-phase plan, the six models and the six health values (2500 to 7000) are in place, and the fairness tests (telegraph >= 0.5 s, gate gap >= 2x `PLAYER_SIZE`, 150-bullet cap, phase change invulnerability and firing pause, every phase changing its attack, the final boss plan) all pass.
+- Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
 
 ### Task 6 — UI/UX (in progress)
 - Screens written: main menu, ship select, sector select, pause menu, level complete with rank, game over stats, ending, settings; HUD and tutorial hints; letterbox scaling in `ui::viewport`.
