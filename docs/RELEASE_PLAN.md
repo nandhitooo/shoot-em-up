@@ -160,3 +160,5 @@
 - New tests: particle pool cap (direct spawns and repeated explosions), recycling of dead particles, popup cap, popups/cues on kills and boss arrival, clean loops for all seven music buffers, distinct sector keys/tempos, music gain scaling/clamping, and old settings files without `music_volume`.
 - Untouched: every gameplay rule, hitbox, spawn script, score value and save key.
 - Verification: fmt clean, clippy `-D warnings` clean, 160 tests, release build clean.
+- Re-checked in this session: no code change was needed. `vfx.rs` holds the fixed pool of `MAX_PARTICLES = 600` plus the popup pool, the six backdrops are drawn in the sky pass, bullets draw last, `Settings.music_volume` defaults to 0.6 and old files load without the key, and the tests for the particle cap, the loop-safe music buffers and the missing `music` key all pass. The 60 FPS target was not measured: I cannot run the game window.
+- Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
