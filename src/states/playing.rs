@@ -1550,7 +1550,6 @@ mod tests {
         playing.obstacle_script = ObstacleRunner::new(&[]);
     }
 
-    /// Centre of the ship, for placing things on top of it.
     /// Parked test boss with the given health, using aim fans in every phase.
     fn test_boss(position: macroquad::prelude::Vec2, health: i32) -> Boss {
         Boss::new(
@@ -1566,6 +1565,7 @@ mod tests {
         )
     }
 
+    /// Centre of the ship, for placing things on top of it.
     fn player_centre(playing: &Playing) -> macroquad::prelude::Vec2 {
         let rect = playing.player.rect();
         vec2(rect.x + rect.w * 0.5, rect.y + rect.h * 0.5)
@@ -2014,6 +2014,46 @@ mod tests {
             playing.pickups[0].kind(),
             PickupKind::WeaponUpgrade,
             "the boss guarantees a weapon upgrade"
+        );
+    }
+
+    #[test]
+    fn a_run_walks_all_six_sectors_and_wins_at_the_last_one() {
+        use crate::settings::Difficulty;
+        use crate::states::level_complete::LevelResult;
+
+        let mut playing = Playing::at_level(0, ShipId::default(), Difficulty::Normal);
+        let count = crate::level::level_count();
+        assert_eq!(count, 6, "the campaign has six sectors");
+
+        for sector in 0..count {
+            assert_eq!(playing.sector(), sector, "sector {sector} is loaded");
+            assert_eq!(playing.level().name, crate::level::LEVELS[sector].name);
+            assert!(!playing.won(), "sector {} is not the final one", sector + 1);
+
+            let last = sector + 1 == count;
+            playing.queue_level_result_for_test(LevelResult {
+                sector,
+                name: playing.level().name,
+                score: 500,
+                kills: 3,
+                damage: 0,
+                time: 20.0,
+                last,
+            });
+
+            assert_eq!(playing.won(), last, "only the last sector wins the run");
+            assert!(
+                playing.take_level_result().is_some(),
+                "the result is handed to the screen"
+            );
+            playing.start_next_sector();
+        }
+
+        assert_eq!(
+            playing.sector(),
+            count - 1,
+            "the last sector has no successor"
         );
     }
 

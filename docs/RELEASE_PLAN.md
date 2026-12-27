@@ -122,6 +122,8 @@
 - Three new sectors (Badai Ion, Kuburan Armada, Gerbang Hitam) bring the roster to six: 6 themed palettes, `scroll_scale` 1.0/1.08/1.16/1.24/1.32/1.40, 10-14 spawn events each, each sector introducing a new kind or hazard, and a 4 s+ calm gap before every boss. Sectors 4-6 use the three existing boss patterns as placeholders; their boss times moved slightly later to make room for the scripts.
 - Changed existing behaviour, deliberately: the L2/L3 scroll scales dropped to 1.08/1.16 to make the ramp end at 1.4, the L1/L2/L3 boss times moved to 27.5/30.0/28.5 for the calm gap, and the boss-pattern uniqueness test now covers only the first three sectors until Task 4.
 - Verification: fmt clean, clippy `-D warnings` clean, 136 tests, release build clean.
+- Re-checked in this session: the obstacle module, the obstacle spawn events, the `Backdrop` field and all six sectors were already in place. The only gap was test coverage of the whole campaign, so `a_run_walks_all_six_sectors_and_wins_at_the_last_one` now steps through all six sectors with `start_next_sector` and checks that only the last one wins the run. Two stale doc comments in `playing.rs` tests were fixed.
+- Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
 
 ### Task 4 — Bosses (done)
 - `BossSpec` now carries `width`/`height`, a `BossModel` and a `[BossPattern; 3]` phase plan; the old global `BOSS_WIDTH`/`BOSS_HEIGHT` constants are gone.
