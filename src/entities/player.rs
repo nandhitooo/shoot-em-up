@@ -298,6 +298,20 @@ impl Player {
         self.weapon_mode.bullet_kind().damage(self.weapon_level)
     }
 
+    /// Damage per second the current weapon deals while the trigger is held,
+    /// assuming every projectile hits its target.
+    ///
+    /// Read by the balance tests in `crate::level` only.
+    #[cfg(test)]
+    pub fn sustained_dps(&self) -> f32 {
+        let interval = self.fire_interval();
+        if interval <= 0.0 {
+            return 0.0;
+        }
+        let volley = self.shot_damage() as f32 * self.shot_count() as f32;
+        volley / interval
+    }
+
     /// Equipped weapon, for firing and the HUD.
     pub fn weapon_mode(&self) -> WeaponMode {
         self.weapon_mode

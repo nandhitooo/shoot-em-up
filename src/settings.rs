@@ -1,4 +1,5 @@
-//! Player settings (FR-29), stored next to the high score.
+//! Player settings (FR-29), stored next to the high score in the OS user-data
+//! directory (see `crate::paths`).
 //!
 //! The file is deliberately simple key=value text so it needs no serialisation
 //! dependency yet. Unreadable or missing files fall back to sensible defaults.
@@ -7,7 +8,7 @@ use std::fs;
 
 use crate::config;
 
-/// Settings file, relative to the working directory.
+/// File name of the settings save, inside the user-data directory.
 pub const SETTINGS_FILE: &str = "settings.txt";
 
 /// Difficulty setting. It only changes the tuning values listed in
@@ -127,9 +128,13 @@ impl Settings {
 
 /// Loads the saved settings, falling back to defaults when absent or broken.
 pub fn load_settings() -> Settings {
-    match fs::read_to_string(SETTINGS_FILE) {
+    let path = crate::paths::data_file(SETTINGS_FILE);
+    match fs::read_to_string(&path) {
         Ok(text) => parse_settings(&text),
-        Err(_) => Settings::default(),
+        Err(error) => {
+            log::info!("no settings at {}: {error}", path.display());
+            Settings::default()
+        }
     }
 }
 
@@ -143,8 +148,9 @@ pub fn save_settings(settings: &Settings) {
         u8::from(settings.fullscreen),
         settings.difficulty.key()
     );
-    if let Err(error) = fs::write(SETTINGS_FILE, body) {
-        log::warn!("could not write settings to {SETTINGS_FILE}: {error}");
+    let path = crate::paths::data_file(SETTINGS_FILE);
+    if let Err(error) = fs::write(&path, body) {
+        log::warn!("could not write settings to {}: {error}", path.display());
     }
 }
 

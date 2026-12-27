@@ -87,6 +87,8 @@ pub struct Input {
     right_pressed: bool,
     /// Vertical wheel movement this frame (weapon cycle).
     wheel: f32,
+    /// True on the frame F3 was pressed, which toggles the debug overlay.
+    debug_overlay: bool,
     /// Digit 1, 2 or 3 pressed this frame, for the debug-only hull picker.
     /// Dropped from release builds together with the picker itself.
     #[cfg(debug_assertions)]
@@ -122,6 +124,7 @@ impl Input {
         }
 
         input.confirm = macroquad::input::is_key_pressed(CONFIRM_KEY);
+        input.debug_overlay = macroquad::input::is_key_pressed(KeyCode::F3);
 
         #[cfg(debug_assertions)]
         {
@@ -149,6 +152,11 @@ impl Input {
     /// True on the frame the menu confirm key (Enter) was pressed.
     pub fn confirm_pressed(&self) -> bool {
         self.confirm
+    }
+
+    /// True on the frame F3 was pressed: toggles the debug overlay.
+    pub fn debug_overlay_toggled(&self) -> bool {
+        self.debug_overlay
     }
 
     /// Zero-based hull slot from the debug-only 1/2/3 keys, if one was pressed.

@@ -1,9 +1,15 @@
 [package]
 name = "platypus-rs"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 
 [dependencies]
 env_logger = "0.11.11"
 log = "0.4.35"
 macroquad = { version = "0.4.16", features = ["audio"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

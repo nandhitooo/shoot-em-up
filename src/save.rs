@@ -1,7 +1,8 @@
 //! High score and campaign progress persistence (FR-24).
 //!
-//! Two plain-text files in the working directory, both written with std only:
-//! `highscore.txt` (one integer, unchanged since M1) and `progress.txt`
+//! Two plain-text files in the OS user-data directory (see `crate::paths`), both
+//! written with std only: `highscore.txt` (one integer, unchanged since M1) and
+//! `progress.txt`
 //! (key=value lines for unlocked sectors, unlocked ships and best score per
 //! sector). Missing or broken files simply fall back to a fresh campaign, so a
 //! half-written save can never stop the game from starting.
@@ -10,24 +11,29 @@ use std::fs;
 
 use crate::config;
 
-/// File the high score is stored in, relative to the working directory.
+/// File name of the high score save, inside the user-data directory.
 pub const SAVE_FILE: &str = "highscore.txt";
 
-/// File the campaign progress is stored in.
+/// File name of the campaign progress save.
 pub const PROGRESS_FILE: &str = "progress.txt";
 
 /// Reads the stored high score. Returns 0 when there is no usable save file.
 pub fn load_high_score() -> u32 {
-    match fs::read_to_string(SAVE_FILE) {
+    let path = crate::paths::data_file(SAVE_FILE);
+    match fs::read_to_string(&path) {
         Ok(text) => parse_high_score(&text),
-        Err(_) => 0,
+        Err(error) => {
+            log::info!("no high score at {}: {error}", path.display());
+            0
+        }
     }
 }
 
 /// Writes `score` as the new high score. Failures are logged, never fatal.
 pub fn save_high_score(score: u32) {
-    if let Err(error) = fs::write(SAVE_FILE, format!("{score}\n")) {
-        log::warn!("could not write high score to {SAVE_FILE}: {error}");
+    let path = crate::paths::data_file(SAVE_FILE);
+    if let Err(error) = fs::write(&path, format!("{score}\n")) {
+        log::warn!("could not write high score to {}: {error}", path.display());
     }
 }
 
@@ -63,16 +69,21 @@ impl Default for Progress {
 impl Progress {
     /// Loads the campaign, falling back to a fresh one when absent or broken.
     pub fn load() -> Self {
-        match fs::read_to_string(PROGRESS_FILE) {
+        let path = crate::paths::data_file(PROGRESS_FILE);
+        match fs::read_to_string(&path) {
             Ok(text) => parse_progress(&text),
-            Err(_) => Self::default(),
+            Err(error) => {
+                log::info!("no campaign at {}: {error}", path.display());
+                Self::default()
+            }
         }
     }
 
     /// Writes the campaign. Failures are logged, never fatal.
     pub fn save(&self) {
-        if let Err(error) = fs::write(PROGRESS_FILE, self.encode()) {
-            log::warn!("could not write progress to {PROGRESS_FILE}: {error}");
+        let path = crate::paths::data_file(PROGRESS_FILE);
+        if let Err(error) = fs::write(&path, self.encode()) {
+            log::warn!("could not write progress to {}: {error}", path.display());
         }
     }
 
@@ -82,8 +93,14 @@ impl Progress {
     }
 
     /// True when the hull may be picked on the ship-select screen.
+    ///
+    /// Read through `get` so a future hull added without a save slot cannot
+    /// panic here; a missing slot simply counts as locked.
     pub fn ship_unlocked(&self, ship: crate::entities::player::ShipId) -> bool {
-        self.unlocked_ships[ship as usize]
+        self.unlocked_ships
+            .get(ship as usize)
+            .copied()
+            .unwrap_or(false)
     }
 
     /// Highest unlocked sector index, so "Mulai" can resume the campaign.

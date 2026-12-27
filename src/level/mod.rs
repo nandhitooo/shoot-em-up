@@ -294,7 +294,7 @@ const LEVEL_03_WAVES: &[Wave] = &[
 const LEVEL_04_WAVES: &[Wave] = &[
     Wave {
         time: 1.5,
-        count: 4,
+        count: 6,
         interval: 0.55,
         y: 300.0,
         kind: EnemyKind::Scout,
@@ -302,7 +302,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 5.0,
-        count: 5,
+        count: 7,
         interval: 0.5,
         y: 200.0,
         kind: EnemyKind::Weaver,
@@ -313,7 +313,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 8.5,
-        count: 3,
+        count: 4,
         interval: 1.2,
         y: 480.0,
         kind: EnemyKind::Diver,
@@ -321,7 +321,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 12.0,
-        count: 3,
+        count: 4,
         interval: 1.2,
         y: 360.0,
         kind: EnemyKind::Gunner,
@@ -329,7 +329,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 15.0,
-        count: 6,
+        count: 8,
         interval: 0.35,
         y: 560.0,
         kind: EnemyKind::Hunter,
@@ -337,7 +337,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 18.0,
-        count: 4,
+        count: 6,
         interval: 0.9,
         y: 160.0,
         kind: EnemyKind::Diver,
@@ -345,7 +345,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 21.0,
-        count: 6,
+        count: 8,
         interval: 0.4,
         y: 420.0,
         kind: EnemyKind::Weaver,
@@ -356,7 +356,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
     },
     Wave {
         time: 24.0,
-        count: 8,
+        count: 12,
         interval: 0.25,
         y: 340.0,
         kind: EnemyKind::Scout,
@@ -368,7 +368,7 @@ const LEVEL_04_WAVES: &[Wave] = &[
 const LEVEL_05_WAVES: &[Wave] = &[
     Wave {
         time: 1.0,
-        count: 5,
+        count: 6,
         interval: 0.45,
         y: 220.0,
         kind: EnemyKind::Scout,
@@ -376,7 +376,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 4.0,
-        count: 5,
+        count: 6,
         interval: 0.4,
         y: 540.0,
         kind: EnemyKind::Weaver,
@@ -387,7 +387,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 7.0,
-        count: 3,
+        count: 4,
         interval: 1.6,
         y: 260.0,
         kind: EnemyKind::Bomber,
@@ -395,7 +395,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 10.0,
-        count: 7,
+        count: 8,
         interval: 0.3,
         y: 360.0,
         kind: EnemyKind::Hunter,
@@ -403,7 +403,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 13.0,
-        count: 4,
+        count: 5,
         interval: 1.0,
         y: 280.0,
         kind: EnemyKind::Gunner,
@@ -411,7 +411,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 16.0,
-        count: 4,
+        count: 5,
         interval: 1.2,
         y: 520.0,
         kind: EnemyKind::Bomber,
@@ -419,7 +419,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 19.0,
-        count: 5,
+        count: 6,
         interval: 0.8,
         y: 140.0,
         kind: EnemyKind::Diver,
@@ -427,7 +427,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 22.0,
-        count: 7,
+        count: 8,
         interval: 0.3,
         y: 620.0,
         kind: EnemyKind::Weaver,
@@ -438,7 +438,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
     },
     Wave {
         time: 25.0,
-        count: 8,
+        count: 10,
         interval: 0.22,
         y: 400.0,
         kind: EnemyKind::Hunter,
@@ -450,7 +450,7 @@ const LEVEL_05_WAVES: &[Wave] = &[
 const LEVEL_06_WAVES: &[Wave] = &[
     Wave {
         time: 1.0,
-        count: 6,
+        count: 8,
         interval: 0.4,
         y: 300.0,
         kind: EnemyKind::Scout,
@@ -458,7 +458,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 4.0,
-        count: 6,
+        count: 8,
         interval: 0.35,
         y: 180.0,
         kind: EnemyKind::Weaver,
@@ -469,7 +469,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 7.0,
-        count: 2,
+        count: 3,
         interval: 2.5,
         y: 300.0,
         kind: EnemyKind::Tank,
@@ -477,7 +477,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 10.5,
-        count: 8,
+        count: 11,
         interval: 0.28,
         y: 560.0,
         kind: EnemyKind::Hunter,
@@ -493,7 +493,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 17.0,
-        count: 4,
+        count: 6,
         interval: 1.0,
         y: 240.0,
         kind: EnemyKind::Gunner,
@@ -501,7 +501,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 20.0,
-        count: 4,
+        count: 6,
         interval: 1.1,
         y: 480.0,
         kind: EnemyKind::Bomber,
@@ -509,7 +509,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 23.0,
-        count: 6,
+        count: 8,
         interval: 0.7,
         y: 160.0,
         kind: EnemyKind::Diver,
@@ -517,7 +517,7 @@ const LEVEL_06_WAVES: &[Wave] = &[
     },
     Wave {
         time: 26.0,
-        count: 8,
+        count: 11,
         interval: 0.2,
         y: 400.0,
         kind: EnemyKind::Weaver,
@@ -719,7 +719,7 @@ pub const LEVELS: [Level; 6] = [
         boss: BossSpec {
             name: "MATA FAJAR",
             time: 27.5,
-            health: 2500,
+            health: 6300,
             width: 140.0,
             height: 100.0,
             model: BossModel::MataFajar,
@@ -749,7 +749,7 @@ pub const LEVELS: [Level; 6] = [
         boss: BossSpec {
             name: "PENJELAJAH SABUK",
             time: 30.0,
-            health: 3200,
+            health: 6450,
             width: 175.0,
             height: 85.0,
             model: BossModel::PenjelajahSabuk,
@@ -775,7 +775,7 @@ pub const LEVELS: [Level; 6] = [
         boss: BossSpec {
             name: "JANTUNG GALAKSI",
             time: 28.5,
-            health: 4200,
+            health: 6600,
             width: 125.0,
             height: 130.0,
             model: BossModel::JantungGalaksi,
@@ -801,7 +801,7 @@ pub const LEVELS: [Level; 6] = [
         boss: BossSpec {
             name: "RATU PETIR",
             time: 31.0,
-            health: 5200,
+            health: 6750,
             width: 150.0,
             height: 120.0,
             model: BossModel::RatuPetir,
@@ -826,7 +826,7 @@ pub const LEVELS: [Level; 6] = [
         boss: BossSpec {
             name: "KAPAL INDUK",
             time: 32.0,
-            health: 6000,
+            health: 6900,
             width: 200.0,
             height: 110.0,
             model: BossModel::KapalInduk,
@@ -1140,9 +1140,84 @@ mod tests {
         }
     }
 
+    /// A Platypus at `level` with the Pulse weapon equipped.
+    fn pulse_player(level: u32) -> crate::entities::player::Player {
+        let mut player =
+            crate::entities::player::Player::new(crate::entities::player::ShipId::Platypus);
+        while player.weapon_level() < level {
+            player.upgrade_weapon();
+        }
+        player
+    }
+
     #[test]
-    fn boss_health_rises_from_2500_to_7000() {
-        assert_eq!(LEVELS[0].boss.health, 2500);
+    fn every_boss_dies_inside_the_release_time_window() {
+        // Seconds of continuous Pulse hits each boss needs, at the start and at
+        // the end of the weapon ladder.
+        let slow = pulse_player(1);
+        let fast = pulse_player(config::WEAPON_MAX_LEVEL);
+        assert_eq!(slow.weapon_level(), 1);
+        assert_eq!(fast.weapon_level(), config::WEAPON_MAX_LEVEL);
+
+        for level in &LEVELS {
+            let health = level.boss.health as f32;
+            assert!(health > 0.0, "{} has a boss with health", level.name);
+
+            let slow_ttk = health / slow.sustained_dps();
+            assert!(
+                (40.0..=90.0).contains(&slow_ttk),
+                "{}: {slow_ttk:.1}s to kill at weapon level 1",
+                level.name
+            );
+
+            let fast_ttk = health / fast.sustained_dps();
+            assert!(
+                (15.0..=45.0).contains(&fast_ttk),
+                "{}: {fast_ttk:.1}s to kill at weapon level {}",
+                level.name,
+                config::WEAPON_MAX_LEVEL
+            );
+        }
+    }
+
+    #[test]
+    fn the_enemy_count_rises_every_sector() {
+        let counts: Vec<u32> = LEVELS
+            .iter()
+            .map(|level| level.waves.iter().map(|wave| wave.count).sum())
+            .collect();
+
+        for pair in counts.windows(2) {
+            assert!(
+                pair[1] > pair[0],
+                "the enemy count must rise every sector, got {counts:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn difficulty_multipliers_match_the_config_tables() {
+        use crate::settings::Difficulty;
+
+        for difficulty in Difficulty::ALL {
+            assert_eq!(
+                difficulty.boss_health_multiplier(),
+                config::DIFFICULTY_BOSS_HEALTH[difficulty.index()]
+            );
+            assert_eq!(
+                difficulty.bullet_speed_multiplier(),
+                config::DIFFICULTY_BULLET_SPEED[difficulty.index()]
+            );
+        }
+
+        assert!(Difficulty::Easy.boss_health_multiplier() < 1.0);
+        assert_eq!(Difficulty::Normal.boss_health_multiplier(), 1.0);
+        assert!(Difficulty::Hard.boss_health_multiplier() > 1.0);
+    }
+
+    #[test]
+    fn boss_health_rises_from_6300_to_7000() {
+        assert_eq!(LEVELS[0].boss.health, 6300);
         assert_eq!(LEVELS[5].boss.health, 7000);
     }
 

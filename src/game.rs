@@ -3,7 +3,7 @@
 //! This module contains no rendering or engine calls: [`Game::update`] is pure
 //! logic, [`Game::draw`] is presentation, and `main` glues them together.
 
-use macroquad::prelude::{Color, draw_rectangle};
+use macroquad::prelude::{Color, Rect, draw_rectangle, draw_text, get_fps};
 
 use crate::audio::{MusicTrack, Sfx};
 use crate::config::{FIXED_DT, MAX_FRAMES_PER_TICK};
@@ -81,6 +81,8 @@ pub struct Game {
     settings_return: State,
     /// Screen fade, `0.0` just after a transition, `1.0` fully visible.
     fade: f32,
+    /// True while the F3 debug overlay (FPS and entity counts) is on.
+    show_debug: bool,
 }
 
 impl Default for Game {
@@ -113,6 +115,7 @@ impl Default for Game {
             start_sector: 0,
             settings_return: State::MainMenu,
             fade: 0.0,
+            show_debug: false,
         }
     }
 }
@@ -142,6 +145,11 @@ impl Game {
     /// One fixed logic step.
     pub fn update(&mut self, dt: f32, input: &Input) {
         self.fade = (self.fade + dt / 0.22).min(1.0);
+
+        // F3 toggles the debug overlay from any screen.
+        if input.debug_overlay_toggled() {
+            self.show_debug = !self.show_debug;
+        }
 
         let mut next: Option<State> = None;
         let mut start_sector: Option<usize> = None;
@@ -288,6 +296,42 @@ impl Game {
                 ui::width(),
                 ui::height(),
                 Color::new(0.0, 0.0, 0.0, 1.0 - ui::smooth(self.fade)),
+            );
+        }
+
+        if self.show_debug {
+            self.draw_debug_overlay();
+        }
+    }
+
+    /// FPS and entity counts, drawn on top of everything while F3 is on.
+    fn draw_debug_overlay(&self) {
+        let [enemies, bullets, enemy_bullets, particles] = self.playing.debug_counts();
+        let mut rows = vec![format!("FPS {}", get_fps())];
+        rows.push(format!("MUSUH {enemies}"));
+        rows.push(format!("PELURU {bullets}  PELURU MUSUH {enemy_bullets}"));
+        rows.push(format!("PARTIKEL {particles}"));
+
+        let panel = Rect::new(
+            ui::width() - 300.0,
+            ui::height() - 30.0 - rows.len() as f32 * 20.0,
+            272.0,
+            rows.len() as f32 * 20.0 + 16.0,
+        );
+        draw_rectangle(
+            panel.x,
+            panel.y,
+            panel.w,
+            panel.h,
+            Color::new(0.02, 0.03, 0.06, 0.82),
+        );
+        for (index, row) in rows.iter().enumerate() {
+            draw_text(
+                row,
+                panel.x + 10.0,
+                panel.y + 22.0 + index as f32 * 20.0,
+                crate::config::HUD_FONT_SIZE,
+                Color::new(0.75, 0.95, 1.0, 0.9),
             );
         }
     }

@@ -1,251 +1,160 @@
 # Rustplatypus
 
-A side-scrolling shoot 'em up written in Rust with [macroquad](https://macroquad.rs/),
-in the spirit of *Platypus*. The simulation is 2D, but gameplay is presented as
-a low-poly 3D scene with a perspective camera: faceted ships, orbiting rings,
-glowing plasma, exploding bosses and a real starfield depth. You fly one ship,
-shoot wave after wave of enemies, grab power-ups and fight a boss at the end of
-each level.
+Shoot 'em up antariksa yang ditulis dengan Rust dan
+[macroquad](https://macroquad.rs/). Simulasi permainan berjalan di bidang 2D
+dengan langkah logika tetap 60 Hz, tetapi gambarnya ditampilkan sebagai adegan 3D
+low-poly: kapal bersegi, bintang berlapis, ledakan, dan enam bos dengan bentuk
+masing-masing. Semua grafik digambar dari kode dan semua suara disintesis saat
+game dijalankan, jadi repositori ini tidak berisi file aset.
 
-The project has finished **milestones M1 and M2** and most of the M3/M4
-content: a fixed-timestep state machine, a 3D gameplay presentation, wave
-scripts, three themed sectors with a named boss each, three weapon modes,
-bombs, pickups, menus/settings, synthesized sound effects and persistent
-scores. Level files, per-level music, gamepad support and key rebinding remain —
-see `PRD.md` for the full plan.
+Versi ini adalah rilis **1.0.0**: enam sektor, tiga pesawat, sembilan jenis
+musuh, empat jenis rintangan, enam bos, tiga mode senjata, sistem progres, dan
+menu lengkap dalam Bahasa Indonesia.
 
-## Current state
+## Fitur
 
-- 1280×720 window titled "Rustplatypus".
-- Fixed-timestep loop at 60 Hz (accumulator, clamped to avoid the spiral of death).
-- States: `Boot` → `MainMenu` ⇄ `Settings` → `Playing` ⇄ `Paused` → `GameOver`.
-- 3D gameplay presentation: perspective camera, faceted player/enemy/boss
-  models, 3D starfield parallax, explosion bursts, camera shake and hit flashes.
-- Player ship: 8-direction movement, held fire button shoots to the right.
-- Three primary weapons (`Q`/`E` cycles them): **Pulsa** spread bolts that grow
-  with weapon level, **Laser** piercing high-damage beams, and **Misil** homing
-  projectiles. The HUD shows the equipped mode and weapon level.
-- Three bombs (`B`/`K`): clears every enemy bullet, destroys all regular enemies,
-  deals heavy boss damage, and triggers a screen flash/shake. Bomb pickups add
-  more.
-- Health (100), three lives, damage on enemy contact, 1.2 s of invulnerability
-  after a hit or respawn (the ship blinks while shielded).
-- Losing all health costs a life and respawns the ship; the last life ends the
-  run on the game-over screen.
-- Three levels, each with its own space theme, wave script and boss: **Nebula
-  Fajar** (violet dawn clouds), **Sabuk Asteroid** (rust-coloured dust) and
-  **Inti Galaksi** (cold cyan light). Clearing a boss flies straight into the
-  next sector, keeping the ship and the score; clearing the last one wins the
-  run.
-- Scrolling three-layer parallax starfield plus drifting nebula clouds, tinted
-  and scrolled per level.
-- Data-driven wave scripts with four enemy behaviours: straight, sine, chase and
-  stop-and-shoot. Enemies die to a bullet hit or by ramming the ship.
-- Enemy fire: stop-and-shoot enemies hold mid-screen and fire bullets aimed at
-  the ship, which deal 10 damage on contact.
-- Item drops: every third bullet kill drops a pickup that drifts in with the
-  scroll — a green health orb restores 25 health, a blue crystal raises the
-  weapon level (up to 5), and an orange bomb orb adds one bomb. Ignored pickups
-  vanish after 10 s.
-- Bosses: after each wave script, a named boss flies in with a warning banner,
-  its own health bar and three phases. Every level picks a different attack —
-  aimed fans, a spinning spiral, or a bullet wall with a gap — and a different
-  station: a centre brawler, a low sweeper or a high sniper. Phase changes are
-  announced on screen and with a distinct sound.
-- Sound effects: shooting, explosions, boss volleys, pickups, taking damage,
-  losing a life and the game-over sting, synthesised at start-up so no audio
-  files are needed yet.
-- Score: 100 points per enemy destroyed by a bullet, multiplied by the current
-  kill streak and shown in the HUD and on the game-over screen.
-- Combo multiplier: each kill within 3 s of the last raises the multiplier
-  (up to ×8); taking damage or timing out resets it.
-- Main menu with keyboard navigation: **Mulai**, **Skor Tertinggi**,
-  **Pengaturan** and **Keluar**.
-- Settings screen: sound-effect volume, screen shake on/off, and fullscreen.
-  Changes apply immediately and persist in `settings.txt`.
-- Pause overlay (`Esc`/`P`): resumes or returns to the main menu.
-- Game-over screen: retry the run or return to the menu, with the score summary
-  and high score.
-- High score: persisted to `highscore.txt` in the working directory and shown on
-  the main menu's high-score page and the game-over screen.
-- Keyboard and mouse input mapped to game actions through an `Action` enum,
-  with the cursor scaled to the fixed logical resolution.
-- Game logic is kept free of rendering calls so the framework can be swapped.
-- Visual style: low-poly 3D geometry generated in code — no external models or
-  textures yet.
+- Resolusi logika tetap 1280x720, diskalakan dengan letterbox sehingga layar
+  penuh tidak pernah meregangkan gambar.
+- Tiga pesawat: **Platypus** (seimbang), **Kilat** (cepat, 70 HP), dan
+  **Benteng** (berat, 140 HP, lambat).
+- Tiga mode senjata yang bisa diganti saat bermain: **Pulsa**, **Laser**, dan
+  **Misil**. Tingkat senjata naik sampai 5 lewat pickup.
+- Sembilan jenis musuh: Scout, Weaver, Hunter, Gunner, Diver, Bomber, Tank,
+  Carrier, dan Drone.
+- Empat rintangan: Asteroid yang pecah, Ranjau angkasa, Gerbang laser, dan Dinding
+  bangkai.
+- Enam sektor dengan palet, latar, dan bos sendiri: Nebula Fajar, Sabuk Asteroid,
+  Inti Galaksi, Badai Ion, Kuburan Armada, dan Gerbang Hitam. Setiap bos punya
+  tiga fase dengan serangan berbeda.
+- Progres tersimpan: sektor terbuka, pesawat terbuka (Kilat setelah sektor 2,
+  Benteng setelah sektor 4), skor terbaik per sektor, dan skor tertinggi.
+- Pengaturan: volume musik, volume efek, getaran layar, layar penuh, dan
+  kesulitan (Mudah, Normal, Sulit).
+- Overlay debug F3: FPS dan jumlah musuh, peluru, serta partikel.
 
-Not implemented yet: level files, per-level score summaries, music, level select,
-gamepad support and key rebinding. The save file is still a placeholder until
-the proper save system (M5) lands.
+## Kontrol
 
-## Waves and enemies
+Diambil dari `src/input.rs`.
 
-Waves are data, not code. `src/level/mod.rs` holds the level table: each
-`Level` has a name, a `SpaceTheme`, a wave script (a list of `Wave` rows with
-`time`, `count`, `interval`, `y` and `pattern`) and a `BossSpec`. `WaveRunner`
-consumes the active script on the fixed step and hands spawn requests to the
-`Playing` state, which puts each enemy just off the right edge. Spawn times are
-computed as `time + n * interval` (not accumulated), so a long run cannot drift.
-
-| Level | Sector | Backdrop | Enemies | Boss |
-| --- | --- | --- | --- | --- |
-| 1 | Nebula Fajar | violet and indigo nebulae on navy | 6 waves, gentle spacing | 2500 HP at 26 s |
-| 2 | Sabuk Asteroid | amber stars on rust-black dust | 7 waves with chasers | 3200 HP at 29 s |
-| 3 | Inti Galaksi | cyan and blue light, fastest scroll | 8 dense waves | 4200 HP at 28 s |
-
-Each level loops its script once everything has spawned, which is harmless
-because the boss ends the sector. Defeating a boss loads the next level's theme
-and script in place — leftover enemies, bullets and pickups are cleared, the
-ship and score carry over, and the level banner names the new sector for three
-seconds. Beating the last boss shows `SEMUA LEVEL SELESAI` on the end screen.
-
-The table is plain data, so adding a fourth sector is one more `Level` entry; a
-data test keeps each boss scheduled after its own script finishes, and another
-keeps backdrops distinct and later levels harder.
-
-Movement patterns:
-
-| Pattern | Behaviour |
+| Aksi | Tombol |
 | --- | --- |
-| `Straight` | flies straight left |
-| `Sine { amplitude, frequency }` | weaves around its spawn line |
-| `Chase` | steers towards the player's height |
-| `StopAndShoot { fire_interval }` | halts at `ENEMY_STOP_X` and fires aimed bullets |
+| Bergerak | `W` `A` `S` `D` atau tombol panah, atau mouse |
+| Menembak | tahan klik kiri, `Spasi`, atau `J` |
+| Ganti senjata | roda mouse, `Q`, atau `E` |
+| Bom | klik kanan, `B`, atau `K` |
+| Jeda / lanjut | `Esc` atau `P` |
+| Navigasi menu | `W` `S` atau tombol panah, atau mouse |
+| Konfirmasi menu | `Enter` atau klik kiri |
+| Ubah nilai pengaturan | `A` `D` atau panah kiri/kanan, atau mouse |
+| Overlay debug | `F3` (hanya build debug: `1` `2` `3` memilih pesawat) |
 
-## Boss
+Kapal mengikuti kursor setelah mouse digerakkan; menekan tombol gerak
+mengembalikan kendali ke papan tombol.
 
-Each level's `BossSpec` schedules its boss (`time`, `health`, `attack`) after
-the last wave, and a data test keeps that time later than the end of the script.
-Every boss flies in to `BOSS_HOLD_X`, takes up the station its level picked,
-and then repeats its own attack, which gets busier as its health drops through
-the three phases:
+## Build dan jalankan
 
-| Level | Station | Attack | Phases 1 → 3 |
-| --- | --- | --- | --- |
-| Nebula Fajar | centre, `hold_y` 360, sweep ±70 | `AimedFans` | aimed shot → 3-shot fan → 5-shot fan, every 1.5 / 1.1 / 0.85 s |
-| Sabuk Asteroid | low sweeper, `hold_y` 490, sweep ±160 | `Spiral` | rotating ring of 2 → 2 → 3 arms every 0.6 / 0.5 / 0.4 s |
-| Inti Galaksi | high sniper, `hold_y` 150, sweep ±26 | `Gate` | wall of shots across the screen with a gap at the ship's height, gap 180 → 150 → 110 px, every 1.4 / 1.1 / 0.9 s |
-
-The station (`BossStation { hold_y, sweep }`) is level data, so the fight also
-changes where the ship has to be: the centre boss is met head on, the low
-sweeper forces the ship down and must be tracked as it rises, and the high
-sniper sits near the ceiling, leaving the lower screen free for dodging its
-walls. Stations are checked to keep the boss hitbox on screen.
-
-Aimed and spiral bullets are aimed or radial at `ENEMY_BULLET_SPEED`; gate
-bullets fly straight left a little slower (240 px/s) so the gap stays readable.
-The marker in the middle of the boss shows its pattern (filled circle, ring,
-vertical bar). Player bullets deal 10 damage; the bar at the top of the screen
-shows the remaining health.
-
-## Items
-
-Pickups drop from enemies destroyed by bullets. The drop cadence is currently
-deterministic — one pickup per `PICKUP_DROP_EVERY` kills, alternating health and
-weapon upgrade — because the project has no random-number dependency yet. When a
-random source lands, only `Playing::drop_pickup` needs to change.
-
-| Pickup | 3D model | Effect |
-| --- | --- | --- |
-| Health | green orb with a cross | +25 health, never above the maximum |
-| Weapon upgrade | blue rotating crystal | weapon level +1, up to 5 |
-| Bomb | orange orb with a ring | +1 bomb |
-
-Weapon level 1 fires one Pulse bullet; each level adds a bullet, spread evenly
-around the ship's centre line (`WEAPON_SPREAD_STEP`). Laser always fires one
-piercing beam whose damage grows with the level, while Missile adds a projectile
-every two levels.
-
-Designing a new wave is an edit to a level's script in `src/level/mod.rs`.
-Loading scripts from RON files (FR-20) needs a serialisation dependency and is
-still open work.
-
-## Build and run
-
-Requires a Rust toolchain with support for edition 2024 (Rust 1.85 or newer).
+Butuh Rust dengan dukungan edition 2024 (Rust 1.85 atau lebih baru).
 
 ```sh
-cargo build          # debug build
-cargo run            # build and launch the game
-cargo run --release  # optimised build
+cargo run            # build debug lalu jalankan
+cargo test           # jalankan semua tes
 ```
 
-On Linux the build needs the X11/GL development headers and ALSA development
-headers (macroquad's audio backend), for example on Debian/Ubuntu:
+Di Linux, build perlu header pengembangan X11/GL dan ALSA (backend audio
+macroquad). Contoh di Debian/Ubuntu:
 
 ```sh
 sudo apt-get install pkg-config libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev libudev-dev
 ```
 
-Logging goes through `env_logger`; set `RUST_LOG` to see state transitions:
+Log keluar lewat `env_logger`:
 
 ```sh
 RUST_LOG=info cargo run
 ```
 
-### Checks
+### Build rilis
+
+```sh
+cargo build --release
+./target/release/platypus-rs
+```
+
+Profil rilis di `Cargo.toml` memakai `opt-level = 3`, `lto = "thin"`,
+`codegen-units = 1`, dan `strip = true`, sehingga binernya kecil dan cepat.
+
+### Pemeriksaan sebelum rilis
 
 ```sh
 cargo fmt --check
-cargo clippy -- -D warnings
+cargo clippy --all-targets -- -D warnings
 cargo test
+cargo build --release
 ```
 
-The same three commands run in CI on every push and pull request
-(`.github/workflows/ci.yml`).
+## Tempat file simpanan
 
-## Controls
+Game menulis tiga file teks biasa (`highscore.txt`, `settings.txt`,
+`progress.txt`) ke folder data pengguna, memakai `std` saja:
 
-| Action        | Key                        |
-| ------------- | -------------------------- |
-| Move          | Mouse / `W` `A` `S` `D` / arrow keys |
-| Shoot         | Hold left click / `Space` / `J` |
-| Switch weapon | Mouse wheel / `Q` / `E` |
-| Bomb          | Right click / `B` / `K` |
-| Pause / resume | `Esc` / `P` |
-| Menu navigate | Mouse hover / `W` `S` / arrow keys |
-| Menu confirm  | Left click / `Enter` |
-| Settings edit | Left click / `A` `D` / arrow left-right |
-
-The ship follows the cursor after the first mouse movement; pressing a
-movement key hands control back to the keyboard.
-
-Gamepad support and key rebinding are planned for later milestones.
-
-## Sound
-
-macroquad is built with its `audio` feature enabled. The eleven effects are
-generated in code (`src/audio.rs`) as short 16-bit mono WAV buffers:
-
-| Cue | Sound |
+| Sistem | Folder |
 | --- | --- |
-| Shooting | rising square sweep |
-| Explosions | noise burst with a cubic decay |
-| Boss volleys | low falling sweep |
-| Pickups | two-note rising chime |
-| Taking damage | short dull thud |
-| Losing a life | long falling sweep |
-| Game over | three descending notes |
-| Bomb | deep noise burst and low thump |
-| Boss warning | two low warning tones |
-| Phase change | rising urgency sweep |
-| Sector clear | ascending fanfare |
+| Windows | `%APPDATA%\rustplatypus` |
+| macOS | `~/Library/Application Support/rustplatypus` |
+| Linux | `$XDG_DATA_HOME/rustplatypus`, jika kosong `~/.local/share/rustplatypus` |
 
-An eight-second ambient pad is generated in code and looped quietly under the
-game. Sound effects and music are scaled by the volume option in the settings
-screen, which is saved to `settings.txt`.
+Kalau variabel lingkungan tidak ada, file disimpan di folder kerja. File lama
+yang masih ada di folder kerja disalin satu kali ke folder data pengguna; file
+lamanya tidak dihapus. File simpanan yang rusak tidak pernah menghentikan game:
+isinya dibaca dengan toleransi dan nilai yang tidak terbaca diganti nilai
+bawaan.
 
-This keeps the repository asset-free until real audio lands in M4. If a sound
-cannot be loaded (no audio device, for example) the game logs a warning and
-keeps running silently.
+## Cara menambah sektor baru
 
-Game logic never calls the audio API: `Playing` queues `Sfx` values and `main`
-drains and plays them once per frame, which keeps the logic layer testable and
-framework-independent.
+Semua data level ada di `src/level/mod.rs`.
 
-## Asset attribution
+1. Tambah satu entri `Level` ke tabel `LEVELS` dengan `name`, `theme`
+   (`SpaceTheme`: warna langit, nebula, dan `scroll_scale`), `backdrop`,
+   `waves`, `obstacles`, dan `boss`.
+2. Tulis skrip gelombangnya sebagai `&[Wave]`. Satu `Wave` berisi `time`,
+   `count`, `interval`, `y`, `kind` (`EnemyKind`), dan `pattern`
+   (`MovementPattern`).
+3. Tulis skrip rintangannya sebagai `&[ObstacleSpec]` (`time`, `kind`, `y`, dan
+   `gap` untuk dinding bangkai).
+4. Isi `BossSpec`: `name`, `time`, `health`, `width`, `height`, `model`,
+   `phases` (tiga `BossPattern`), dan `station`.
+5. Naikkan `SECTOR_COUNT` di `src/config.rs` bila jumlah sektor berubah, lalu
+   jalankan `cargo test`. Tes data menjaga jumlah kejadian spawn, jarak tenang
+   sebelum bos, dan waktu bunuh bos tetap masuk target.
 
-No third-party assets are bundled yet. The placeholder sound effects are
-generated procedurally at runtime, so they are original works with no external
-source or licence to credit. Every asset added from now on must be listed here
-with its source and licence (CC0 / CC-BY preferred).
+## Cara menambah jenis musuh baru
+
+1. Tambah varian ke `EnemyKind` di `src/entities/enemy.rs`.
+2. Isi barisnya di `EnemyKind::stats` (health, size, speed, score, tint) dan di
+   `EnemyKind::movement` untuk pola geraknya.
+3. Bila butuh perilaku baru, tambah varian `MovementPattern` dan tangani di
+   `Enemy::update`.
+4. Gambar bentuknya di `render3d::draw_enemy` (fungsi `enemy_look` memilih
+   warna dan ukuran).
+5. Pakai jenis itu di skrip gelombang mana pun, lalu jalankan `cargo test`.
+   Tes tabel memastikan setiap jenis punya statistik, warna, dan pola gerak.
+
+## Struktur singkat
+
+| Berkas | Isi |
+| --- | --- |
+| `src/main.rs` | jendela, render target 1280x720, loop frame |
+| `src/game.rs` | langkah logika tetap dan mesin status |
+| `src/states/` | layar: boot, menu, pilih pesawat, pilih sektor, bermain, jeda, hasil, akhir, pengaturan |
+| `src/entities/` | pemain, musuh, peluru, bos, rintangan, pickup |
+| `src/level/` | data level, skrip gelombang, skrip rintangan |
+| `src/render3d.rs` | semua gambar 3D prosedural |
+| `src/vfx.rs` | kumpulan partikel tetap dan popup skor |
+| `src/audio.rs` | semua efek suara dan musik yang disintesis |
+| `src/save.rs`, `src/settings.rs`, `src/paths.rs` | simpanan dan lokasinya |
+| `src/ui.rs` | tema dan pembantu tampilan |
+
+## Aset
+
+Tidak ada aset pihak ketiga. Semua bentuk dan suara dibuat dari kode, jadi
+lisensinya mengikuti lisensi proyek ini.

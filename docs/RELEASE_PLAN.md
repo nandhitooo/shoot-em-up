@@ -86,12 +86,13 @@
 
 ### Task 7 — Release readiness
 
-- [ ] Tuned release profile in `Cargo.toml`.
-- [ ] Saves moved to the OS user-data directory using only std.
-- [ ] No panics in runtime paths (audit `unwrap`/`expect`/indexing).
-- [ ] README updated, CHANGELOG added, version bumped to 1.0.0.
+- [x] Tuned release profile in `Cargo.toml` (`opt-level = 3`, `lto = "thin"`, `codegen-units = 1`, `strip = true`); version 1.0.0; no dependency changed.
+- [x] Saves moved to the OS user-data directory using only std (`src/paths.rs`); the three old files in the working directory are copied once and kept.
+- [x] No panics in runtime paths: the audit found no `unwrap`/`expect`/`panic!` outside tests; `Progress::ship_unlocked` now reads its table through `get`.
+- [x] README rewritten in Bahasa Indonesia, `CHANGELOG.md` added, version bumped to 1.0.0.
 - [ ] Performance check against 40 enemies + 300 bullets + 600 particles at 60 FPS.
-- [ ] Final run of fmt, clippy `-D warnings`, test, release build.
+  The headless stress test (`forty_enemies_and_three_hundred_bullets_fit_the_fixed_step_budget`) passes, but the on-screen 60 FPS number needs a human looking at the window.
+- [x] Final run of fmt, clippy `-D warnings`, test, release build.
 
 ## D. PROGRESS LOG
 
@@ -164,3 +165,19 @@
 - Verification: fmt clean, clippy `-D warnings` clean, 160 tests, release build clean.
 - Re-checked in this session: no code change was needed. `vfx.rs` holds the fixed pool of `MAX_PARTICLES = 600` plus the popup pool, the six backdrops are drawn in the sky pass, bullets draw last, `Settings.music_volume` defaults to 0.6 and old files load without the key, and the tests for the particle cap, the loop-safe music buffers and the missing `music` key all pass. The 60 FPS target was not measured: I cannot run the game window.
 - Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
+
+### Task 7 — Release readiness (done, with one open check)
+
+- `Cargo.toml`: version 1.0.0, release profile `opt-level = 3`, `lto = "thin"`, `codegen-units = 1`, `strip = true`. Dependencies unchanged. The stripped release binary is 2.45 MB.
+- New `src/paths.rs`: the three saves moved to the OS user-data folder (`%APPDATA%\rustplatypus`, `~/Library/Application Support/rustplatypus`, `$XDG_DATA_HOME/rustplatypus` or `~/.local/share/rustplatypus`), std only, folder created on first use, working directory as the last fallback. An old save in the working directory is copied once and left in place. Tests cover the platform rules and empty environment values.
+- Robustness: the audit found no `unwrap`, `expect`, `panic!` or unguarded index in a runtime path (all remaining ones are inside `#[cfg(test)]`). `Progress::ship_unlocked` now reads through `get`, and every loader keeps its logged fallback, so a broken save or a missing audio device cannot stop the game.
+- Balance: with the Pulse weapon, a boss needs `health / sustained_dps` seconds of continuous hits. New tests pin every sector to 40-90 s at weapon level 1 and 15-45 s at level 5. To fit, boss health became 6300, 6450, 6600, 6750, 6900, 7000 (it was 2500 to 7000) and the enemy total per sector is now 24, 36, 52, 55, 58, 62, which rises every sector. The earlier ramp was not compatible with the window: Pulse level 5 does five times the damage of level 1, which pins the health band to a narrow range. The alternative was to weaken the Pulse ladder; that changes how the weapon feels, so it was left alone.
+- Changed on purpose: boss health (above) and the wave counts of sectors 4-6, which are the ones that had to rise. Wave scripts keep their last spawn at least four seconds before their boss; the test for that still passes.
+- New tests: boss time-to-kill windows, enemy count ramp, difficulty multipliers against the config tables, and a stress test with 40 enemies and 300 bullets that asserts one update stays under the 16.67 ms fixed-step budget.
+- Debug overlay: F3 toggles FPS plus enemy, bullet and particle counts from any screen.
+- Docs: `README.md` rewritten in Bahasa Indonesia (controls from `input.rs`, build and release build, save locations, how to add a sector or an enemy kind), new `CHANGELOG.md` for 1.0.0, new `docs/RELEASE_CHECKLIST.md` with the checks that need human eyes.
+- Unverified or incomplete, stated honestly:
+  - 60 FPS on screen with 40 enemies, 300 bullets and 600 particles is still unmeasured; only the headless update budget is tested.
+  - No screen, boss, ship model, effect or sound has been looked at or listened to by me. `docs/RELEASE_CHECKLIST.md` lists all of it.
+  - The saves were moved with a code path I cannot run end to end here (no window), so the first launch on a real machine is the first true test of the migration.
+- Verification: fmt clean, clippy `-D warnings` clean, 216 tests, release build clean (57.58 s).

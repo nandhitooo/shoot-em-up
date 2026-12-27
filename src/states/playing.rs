@@ -909,6 +909,17 @@ impl Playing {
         self.level_index
     }
 
+    /// Live entity counts for the debug overlay: enemies, player bullets, enemy
+    /// bullets and particles.
+    pub fn debug_counts(&self) -> [usize; 4] {
+        [
+            self.enemies.len(),
+            self.bullets.len(),
+            self.enemy_bullets.len(),
+            self.particles.len(),
+        ]
+    }
+
     /// Enemies that touch the ship are destroyed and damage it (FR-05).
     fn resolve_player_hits(&mut self) {
         let player_rect = self.player.rect();
@@ -2014,6 +2025,48 @@ mod tests {
             playing.pickups[0].kind(),
             PickupKind::WeaponUpgrade,
             "the boss guarantees a weapon upgrade"
+        );
+    }
+
+    #[test]
+    fn forty_enemies_and_three_hundred_bullets_fit_the_fixed_step_budget() {
+        let mut playing = Playing::new();
+        without_spawns(&mut playing);
+
+        for lane in 0..40 {
+            let y = 40.0 + (lane % 20) as f32 * 32.0;
+            playing.enemies.push(Enemy::new(
+                vec2(1200.0 - (lane / 20) as f32 * 60.0, y),
+                EnemyKind::Scout,
+                MovementPattern::Straight,
+            ));
+        }
+        for index in 0..150 {
+            let y = 20.0 + (index % 30) as f32 * 22.0;
+            playing.bullets.push(Bullet::new(vec2(700.0, y)));
+            playing.enemy_bullets.push(EnemyBullet::aimed_at(
+                vec2(1100.0, y),
+                vec2(100.0, y),
+                300.0,
+            ));
+        }
+
+        let idle = Input::with_down(&[]);
+        // One warm-up step so the first allocation is not measured.
+        playing.update(config::FIXED_DT, &idle);
+
+        let steps = 20;
+        let start = std::time::Instant::now();
+        for _ in 0..steps {
+            playing.update(config::FIXED_DT, &idle);
+        }
+        let per_step = start.elapsed().as_secs_f64() / steps as f64;
+
+        assert!(
+            per_step < config::FIXED_DT as f64,
+            "one update took {:.3} ms, over the {:.2} ms fixed-step budget",
+            per_step * 1000.0,
+            config::FIXED_DT * 1000.0
         );
     }
 

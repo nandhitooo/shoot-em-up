@@ -11,6 +11,7 @@ mod entities;
 mod game;
 mod input;
 mod level;
+mod paths;
 mod render3d;
 mod save;
 mod settings;
