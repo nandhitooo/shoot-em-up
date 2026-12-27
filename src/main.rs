@@ -107,6 +107,9 @@ async fn main() {
             WHITE,
             DrawTextureParams {
                 dest_size: Some(vec2(view.width, view.height)),
+                // Render targets are stored upside-down relative to window textures.
+                // Flip the logical frame vertically when blitting it to the window.
+                flip_y: true,
                 ..Default::default()
             },
         );
