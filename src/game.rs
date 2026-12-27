@@ -148,24 +148,38 @@ impl Game {
 
         match self.state {
             State::Boot => next = self.boot.update(dt),
-            State::MainMenu => match self.main_menu.update(dt, input) {
-                crate::states::main_menu::MainMenuChoice::Start => {
-                    start_sector = Some(self.progress.highest_unlocked_sector());
-                    next = Some(State::Playing);
+            State::MainMenu => {
+                // Debug-only hull picker: 1/2/3 flips the hull that the next run
+                // uses. The ship-select screen is the real picker, so this block
+                // never exists in a release build.
+                #[cfg(debug_assertions)]
+                if let Some(slot) = input.debug_hull() {
+                    let ship = match slot {
+                        1 => ShipId::Kilat,
+                        2 => ShipId::Benteng,
+                        _ => ShipId::Platypus,
+                    };
+                    self.select_ship(ship);
                 }
-                crate::states::main_menu::MainMenuChoice::SectorSelect => {
-                    next = Some(State::SectorSelect);
+                match self.main_menu.update(dt, input) {
+                    crate::states::main_menu::MainMenuChoice::Start => {
+                        start_sector = Some(self.progress.highest_unlocked_sector());
+                        next = Some(State::Playing);
+                    }
+                    crate::states::main_menu::MainMenuChoice::SectorSelect => {
+                        next = Some(State::SectorSelect);
+                    }
+                    crate::states::main_menu::MainMenuChoice::ShipSelect => {
+                        next = Some(State::ShipSelect);
+                    }
+                    crate::states::main_menu::MainMenuChoice::Settings => {
+                        self.settings_return = State::MainMenu;
+                        next = Some(State::Settings);
+                    }
+                    crate::states::main_menu::MainMenuChoice::Quit => std::process::exit(0),
+                    crate::states::main_menu::MainMenuChoice::None => {}
                 }
-                crate::states::main_menu::MainMenuChoice::ShipSelect => {
-                    next = Some(State::ShipSelect);
-                }
-                crate::states::main_menu::MainMenuChoice::Settings => {
-                    self.settings_return = State::MainMenu;
-                    next = Some(State::Settings);
-                }
-                crate::states::main_menu::MainMenuChoice::Quit => std::process::exit(0),
-                crate::states::main_menu::MainMenuChoice::None => {}
-            },
+            }
             State::ShipSelect => match self.ship_select.update(dt, input, &self.progress) {
                 crate::states::ship_select::ShipChoice::Pick(ship) => {
                     self.select_ship(ship);

@@ -87,6 +87,10 @@ pub struct Input {
     right_pressed: bool,
     /// Vertical wheel movement this frame (weapon cycle).
     wheel: f32,
+    /// Digit 1, 2 or 3 pressed this frame, for the debug-only hull picker.
+    /// Dropped from release builds together with the picker itself.
+    #[cfg(debug_assertions)]
+    debug_hull: Option<u8>,
 }
 
 impl Input {
@@ -118,6 +122,16 @@ impl Input {
         }
 
         input.confirm = macroquad::input::is_key_pressed(CONFIRM_KEY);
+
+        #[cfg(debug_assertions)]
+        {
+            const HULL_KEYS: [KeyCode; 3] = [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3];
+            input.debug_hull = HULL_KEYS
+                .iter()
+                .position(|key| macroquad::input::is_key_pressed(*key))
+                .map(|slot| slot as u8);
+        }
+
         input
     }
 
@@ -135,6 +149,14 @@ impl Input {
     /// True on the frame the menu confirm key (Enter) was pressed.
     pub fn confirm_pressed(&self) -> bool {
         self.confirm
+    }
+
+    /// Zero-based hull slot from the debug-only 1/2/3 keys, if one was pressed.
+    /// The real picker is the ship-select screen; this shortcut exists only in
+    /// debug builds.
+    #[cfg(debug_assertions)]
+    pub fn debug_hull(&self) -> Option<u8> {
+        self.debug_hull
     }
 
     /// Cursor position in logical screen coordinates.

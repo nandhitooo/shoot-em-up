@@ -101,13 +101,15 @@
 
 ### Task 2 — Player ships + enemy roster (done)
 - `ShipId`/`ShipSpec` table (name, speed, max health, fire-rate multiplier, starting bombs, palette) for Platypus, Kilat and Benteng; the hitbox stays `PLAYER_SIZE` for every hull.
-- `Game` stores the selected hull (default Platypus); debug-only 1/2/3 keys on the main menu pick it, with a `KAPAL:` line showing the choice.
+- `Game` stores the selected hull (default Platypus). Debug-only 1/2/3 keys on the main menu pick it behind `#[cfg(debug_assertions)]`; the menu shows the choice as `Pesawat: ...` and the HUD as `KAPAL  ...`. Release builds drop both the keys and the picker.
 - Three distinguishable procedural ship models: swept wings + two engines (Platypus), delta wings + one engine + long nose (Kilat), broad wings + three engines + stub nose (Benteng).
 - Enemy roster completed: Diver, Bomber, Tank, Carrier and Drone with HP/speed/score; Carrier returns exactly three Drones once; Bomber drops Heavy shots; Tank fires a Needle spread.
 - Enemy bullet kinds Round, Needle and Heavy, each with its own colour, shape and hitbox.
 - White hit flash shortened to 0.08 s; explosion radius now scales with the enemy kind.
 - Level scripts, bosses, menus (beyond the debug picker) and audio untouched; the new kinds become spawnable in Task 3.
 - Verification: fmt clean, clippy `-D warnings` clean, 115 tests, release build clean.
+- Re-checked in this session: the `ShipSpec` table, the three models, the enemy roster, the three enemy bullet kinds and the hit flash were already in place. The debug-only 1/2/3 hull keys were missing (the ship-select screen had replaced them), so they were added in `src/input.rs` and `src/game.rs`; the debug code is compiled out of release builds.
+- Verification: fmt clean, clippy `-D warnings` clean, 206 tests, release build clean.
 
 ### Task 3 — Obstacles + 6 sectors (done)
 - New `src/entities/obstacle.rs`: one `Obstacle` struct covering Asteroid, SpaceMine, LaserGate and WreckWall, with its own timers, solid rects and collision queries.
