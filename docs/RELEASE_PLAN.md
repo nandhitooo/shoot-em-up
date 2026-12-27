@@ -74,15 +74,15 @@
 
 ### Task 6 — UI/UX
 
-- [ ] Letterboxed scaling of the fixed 1280x720 logical resolution.
-- [ ] Animated main menu and ship select.
-- [ ] Sector select with saved progress.
-- [ ] Full HUD.
-- [ ] Tutorial hints in sector 1.
-- [ ] Pause menu, level-complete screen with rank, game-over stats, ending screen.
-- [ ] Settings with difficulty (Mudah/Normal/Sulit).
-- [ ] All UI strings in Bahasa Indonesia.
-- [ ] Unit tests for the non-visual rules: rank thresholds, difficulty modifiers, progress save/load, letterbox scale math.
+- [x] Letterboxed scaling of the fixed 1280x720 logical resolution.
+- [x] Animated main menu and ship select.
+- [x] Sector select with saved progress.
+- [x] Full HUD.
+- [x] Tutorial hints in sector 1.
+- [x] Pause menu, level-complete screen with rank, game-over stats, ending screen.
+- [x] Settings with difficulty (Mudah/Normal/Sulit).
+- [x] All UI strings in Bahasa Indonesia.
+- [x] Unit tests for the non-visual rules: rank thresholds, difficulty modifiers, progress save/load, letterbox scale math.
 
 ### Task 7 — Release readiness
 
@@ -139,11 +139,13 @@
 - Re-checked in this session: no code change was needed. `BossSpec` carries width/height/model/three-phase plan, the six models and the six health values (2500 to 7000) are in place, and the fairness tests (telegraph >= 0.5 s, gate gap >= 2x `PLAYER_SIZE`, 150-bullet cap, phase change invulnerability and firing pause, every phase changing its attack, the final boss plan) all pass.
 - Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
 
-### Task 6 — UI/UX (in progress)
+### Task 6 — UI/UX (done)
 - Screens written: main menu, ship select, sector select, pause menu, level complete with rank, game over stats, ending, settings; HUD and tutorial hints; letterbox scaling in `ui::viewport`.
 - Wiring repair: `Playing::won`, `Progress::record_score`, the pause menu's selected row and the game-loop handling of a cleared sector were connected so the tree builds and the suite runs again. `Game::ship`, `select_ship` and `progress` are now used by the draw and ship-select paths; `ui::hint` and `config::HUD_FONT_SIZE` are used by the main menu and the FPS line.
 - Tests changed on purpose: `defeating_a_boss_opens_the_next_sector` now expects the result to reach the level-complete screen and calls `start_next_sector` itself (sector advance moved out of `Playing`); `clearing_the_last_sector_wins_the_run` expects the queued final result and the `LevelClear` jingle instead of a `GameOver` return (the ending screen takes over); `clearing_the_last_sector_does_not_unlock_a_seventh` unlocks the last sector before clearing it (a sector can only be cleared after it is reached).
-- Verification: fmt clean, clippy `-D warnings` clean, 206 tests, release build clean.
+- Re-checked in this session, item by item, and all nine task items are in place: letterboxed scaling in `main.rs` and `ui::viewport_for`, the five-entry animated main menu with wrap-around navigation, ship select with a rotating preview and speed/armour/firepower bars, sector select with locks and best scores, the progress file with the Kilat and Benteng unlocks, the corner HUD, the sector-1 tutorial hints, the pause menu with confirmation on the two destructive rows, the level-complete, game-over and ending screens, and the seven-row settings page.
+- Not checked: no screen was looked at. The layout, the letterbox bars in fullscreen and the rank badge need your own eyes.
+- Verification: fmt clean, clippy `-D warnings` clean, 207 tests, release build clean.
 
 ### Task 5 — Graphics + audio polish (done)
 - New `src/vfx.rs`: a fixed pool of `MAX_PARTICLES = 600` particles (swap-remove retire, deterministic jitter, no allocation while spawning or updating) plus a 32-slot popup pool. Spawning past the cap drops the particle instead of growing the pool.
