@@ -9,8 +9,6 @@ use macroquad::prelude::{
     mouse_position, mouse_wheel, vec2,
 };
 
-use crate::config;
-
 /// Gameplay actions (PRD section 5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {

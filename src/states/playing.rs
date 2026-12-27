@@ -147,18 +147,6 @@ fn boss_centre(rect: Rect) -> Vec2 {
     vec2(rect.x + rect.w * 0.5, rect.y + rect.h * 0.5)
 }
 
-/// Draws 2D text horizontally centred at a fraction of the screen height.
-fn draw_centered_text(text: &str, y_ratio: f32, size: f32, color: Color) {
-    let dims = measure_text(text, None, size as u16, 1.0);
-    draw_text(
-        text,
-        (screen_width() - dims.width) / 2.0,
-        screen_height() * y_ratio,
-        size,
-        color,
-    );
-}
-
 /// Converts level palette bytes into a drawing colour.
 fn rgb(rgb: [u8; 3], alpha: f32) -> Color {
     Color::new(
@@ -321,6 +309,7 @@ impl Playing {
     }
 
     /// Test/legacy constructor pinned to Normal difficulty.
+    #[cfg(test)]
     fn at_level_with_ship(index: usize, ship: ShipId) -> Self {
         Self::at_level(index, ship, Difficulty::Normal)
     }
@@ -352,6 +341,7 @@ impl Playing {
     }
 
     /// Current kill streak / score multiplier, for the HUD.
+    #[cfg(test)]
     pub fn combo(&self) -> u32 {
         self.combo
     }
@@ -836,6 +826,19 @@ impl Playing {
     /// Takes the sector result once, for the level-complete screen.
     pub fn take_level_result(&mut self) -> Option<LevelResult> {
         self.level_result.take()
+    }
+
+    /// True when the cleared sector was the last of the campaign, so the run
+    /// ends in victory at the results screen.
+    #[cfg(test)]
+    pub fn won(&self) -> bool {
+        self.level_result.as_ref().is_some_and(|result| result.last)
+    }
+
+    /// Queues `result` as if the boss just died, for the game-loop tests.
+    #[cfg(test)]
+    pub fn queue_level_result_for_test(&mut self, result: LevelResult) {
+        self.level_result = Some(result);
     }
 
     /// Loads the next sector, keeping the ship and the score. Called by the
@@ -1344,7 +1347,7 @@ impl Playing {
         let status = Rect::new(margin, margin, 300.0, 152.0);
         ui::panel(status, 1.0);
         draw_text(
-            &format!("KAPAL  {}", self.ship().spec().name),
+            format!("KAPAL  {}", self.ship().spec().name),
             status.x + 16.0,
             status.y + 26.0,
             ui::SMALL_SIZE,
@@ -1353,11 +1356,7 @@ impl Playing {
 
         let health_ratio = self.player.health() as f32 / self.player.max_health().max(1) as f32;
         let low = health_ratio <= 0.35;
-        let pulse = if low {
-            (time * 6.0).sin().abs()
-        } else {
-            0.0
-        };
+        let pulse = if low { (time * 6.0).sin().abs() } else { 0.0 };
         ui::bar(
             Rect::new(status.x + 16.0, status.y + 38.0, 268.0, 18.0),
             health_ratio,
@@ -1365,14 +1364,20 @@ impl Playing {
             pulse,
         );
         draw_text(
-            &format!("{}/{}", self.player.health(), self.player.max_health()),
+            format!("{}/{}", self.player.health(), self.player.max_health()),
             status.x + 16.0,
             status.y + 76.0,
             ui::SMALL_SIZE,
             if low { ui::DANGER } else { ui::TEXT },
         );
 
-        draw_text("NYAWA", status.x + 16.0, status.y + 104.0, ui::SMALL_SIZE, ui::MUTED);
+        draw_text(
+            "NYAWA",
+            status.x + 16.0,
+            status.y + 104.0,
+            ui::SMALL_SIZE,
+            ui::MUTED,
+        );
         for index in 0..self.player.lives() {
             let x = status.x + 96.0 + index as f32 * 22.0;
             let y = status.y + 98.0;
@@ -1384,7 +1389,13 @@ impl Playing {
             );
         }
 
-        draw_text("BOM", status.x + 16.0, status.y + 134.0, ui::SMALL_SIZE, ui::MUTED);
+        draw_text(
+            "BOM",
+            status.x + 16.0,
+            status.y + 134.0,
+            ui::SMALL_SIZE,
+            ui::MUTED,
+        );
         for index in 0..self.player.bombs() {
             draw_circle(
                 status.x + 96.0 + index as f32 * 22.0,
@@ -1397,7 +1408,7 @@ impl Playing {
         let weapon = Rect::new(margin, margin + 168.0, 300.0, 58.0);
         ui::panel(weapon, 1.0);
         draw_text(
-            &format!("SENJATA  {}", self.player.weapon_mode().label()),
+            format!("SENJATA  {}", self.player.weapon_mode().label()),
             weapon.x + 16.0,
             weapon.y + 24.0,
             ui::SMALL_SIZE,
@@ -1420,7 +1431,13 @@ impl Playing {
 
         let tally = Rect::new(ui::width() - margin - 300.0, margin, 300.0, 140.0);
         ui::panel(tally, 1.0);
-        draw_text("SKOR", tally.x + 16.0, tally.y + 26.0, ui::SMALL_SIZE, ui::MUTED);
+        draw_text(
+            "SKOR",
+            tally.x + 16.0,
+            tally.y + 26.0,
+            ui::SMALL_SIZE,
+            ui::MUTED,
+        );
         let score_text = format!("{}", self.score);
         let score_width = ui::text_width(&score_text, ui::HEADING_SIZE);
         draw_text(
@@ -1432,7 +1449,7 @@ impl Playing {
         );
         if self.combo >= 2 {
             draw_text(
-                &format!("KOMBO x{}", self.combo),
+                format!("KOMBO x{}", self.combo),
                 tally.x + 16.0,
                 tally.y + 62.0,
                 ui::SMALL_SIZE,
@@ -1446,7 +1463,7 @@ impl Playing {
             0.0,
         );
         draw_text(
-            &format!("SEKTOR {}/{}", self.level_index + 1, level::level_count()),
+            format!("SEKTOR {}/{}", self.level_index + 1, level::level_count()),
             tally.x + 16.0,
             tally.y + 122.0,
             ui::SMALL_SIZE,
@@ -1477,7 +1494,13 @@ impl Playing {
             let blink = ((time * 7.0) as i32) % 2 == 0;
             let color = if blink { ui::DANGER } else { ui::ACCENT };
             let warning = format!("WARNING: {} MENDEKAT", self.level().boss.name);
-            ui::text_center(&warning, ui::width() * 0.5, ui::height() * 0.28, 44.0, color);
+            ui::text_center(
+                &warning,
+                ui::width() * 0.5,
+                ui::height() * 0.28,
+                44.0,
+                color,
+            );
         }
 
         if self.boss_phase_timer > 0.0 {
@@ -1494,10 +1517,10 @@ impl Playing {
         self.draw_tutorial();
 
         draw_text(
-            &format!("FPS {}", get_fps()),
+            format!("FPS {}", get_fps()),
             ui::width() - margin - 52.0,
             ui::height() - 12.0,
-            ui::SMALL_SIZE,
+            config::HUD_FONT_SIZE,
             ui::with_alpha(ui::MUTED, 0.7),
         );
         ui::footer("Spasi/J: tembak  |  B/K: bom  |  Q/E: senjata  |  Esc/P: jeda");
@@ -1958,13 +1981,22 @@ mod tests {
         playing.update(0.0, &idle);
         assert!(playing.boss.is_none(), "the sector boss is gone");
 
-        // The death sequence holds the clear for about two seconds.
+        // The death sequence holds the clear for about two seconds; the result
+        // is then handed to the level-complete screen instead of advancing.
         let death_ticks = (config::BOSS_DEATH_TIME * 60.0) as u32 + 4;
         for _ in 0..death_ticks {
             playing.update(1.0 / 60.0, &idle);
         }
 
-        assert_eq!(playing.level_index, 1, "the next sector is loaded");
+        assert_eq!(playing.level_index, 0, "the sector waits for the screen");
+        let result = playing
+            .take_level_result()
+            .expect("the clear is queued for the results screen");
+        assert!(!result.last, "sector 1 is not the last of the campaign");
+
+        playing.start_next_sector();
+
+        assert_eq!(playing.level_index, 1, "continue loads the next sector");
         assert_eq!(playing.level().name, crate::level::LEVELS[1].name);
         assert!(!playing.won(), "the run continues");
         assert!(
@@ -1996,18 +2028,19 @@ mod tests {
         playing.boss = Some(test_boss(vec2(600.0, 300.0), 10));
 
         playing.bullets.push(Bullet::new(vec2(600.0, 300.0)));
+        let death_ticks = (config::BOSS_DEATH_TIME * 60.0) as u32 + 4;
         let mut next = None;
-        for _ in 0..200 {
-            let state = playing.update(1.0 / 60.0, &idle);
-            if playing.won() {
-                next = state;
-                break;
-            }
+        for _ in 0..death_ticks {
+            next = playing.update(1.0 / 60.0, &idle);
         }
 
         assert!(playing.won(), "the last sector ends the run in victory");
-        assert_eq!(next, Some(State::GameOver));
-        assert!(playing.drain_sfx().contains(&Sfx::GameOver));
+        assert_eq!(next, None, "the level-complete screen takes over");
+        let result = playing
+            .take_level_result()
+            .expect("the last sector queues its result");
+        assert!(result.last, "the result is flagged as the final sector");
+        assert!(playing.drain_sfx().contains(&Sfx::LevelClear));
     }
 
     #[test]

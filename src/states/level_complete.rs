@@ -122,8 +122,8 @@ impl LevelComplete {
     /// Advances the tally and handles navigation.
     pub fn update(&mut self, dt: f32, input: &Input) -> Option<State> {
         self.age += dt;
-        self.tally = (self.tally + self.result.score as f32 * dt / 1.1)
-            .min(self.result.score as f32);
+        self.tally =
+            (self.tally + self.result.score as f32 * dt / 1.1).min(self.result.score as f32);
 
         if input.just_pressed(Action::Pause) {
             return Some(State::MainMenu);
@@ -220,9 +220,9 @@ impl LevelComplete {
             ui::MUTED,
         );
 
-        for index in 0..OPTIONS.len() {
+        for (index, option) in OPTIONS.iter().enumerate() {
             let selected = index == self.selected;
-            ui::menu_row(option_rect(index), OPTIONS[index], selected, true, time);
+            ui::menu_row(option_rect(index), option, selected, true, time);
         }
 
         ui::footer("W/S: pilih  |  Enter: konfirmasi  |  Esc: menu utama");
@@ -237,12 +237,7 @@ pub fn format_time(seconds: f32) -> String {
 
 /// Clickable area of one option row.
 fn option_rect(index: usize) -> Rect {
-    Rect::new(
-        440.0,
-        536.0 + index as f32 * 58.0,
-        400.0,
-        46.0,
-    )
+    Rect::new(440.0, 536.0 + index as f32 * 58.0, 400.0, 46.0)
 }
 
 #[cfg(test)]

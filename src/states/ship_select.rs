@@ -43,10 +43,7 @@ impl ShipSelect {
     /// Preselects `ship`, clamped into the list.
     pub fn new(ship: ShipId) -> Self {
         let selected = SHIPS.iter().position(|hull| *hull == ship).unwrap_or(0);
-        Self {
-            selected,
-            age: 0.0,
-        }
+        Self { selected, age: 0.0 }
     }
 
     /// Handles navigation, selection and escape.
@@ -105,15 +102,22 @@ impl ShipSelect {
 
         ui::title("PILIH PESAWAT", 92.0, time);
 
-        for index in 0..SHIPS.len() {
+        for (index, ship) in SHIPS.iter().enumerate() {
             let rect = card_rect(index);
-            let ship = SHIPS[index];
+            let ship = *ship;
             let unlocked = progress.ship_unlocked(ship);
             let selected = index == self.selected;
 
             ui::panel(rect, fade);
             if selected {
-                draw_rectangle_lines(rect.x - 2.0, rect.y - 2.0, rect.w + 4.0, rect.h + 4.0, 3.0, ui::ACCENT);
+                draw_rectangle_lines(
+                    rect.x - 2.0,
+                    rect.y - 2.0,
+                    rect.w + 4.0,
+                    rect.h + 4.0,
+                    3.0,
+                    ui::ACCENT,
+                );
             }
 
             let spec = ship.spec();
@@ -124,7 +128,13 @@ impl ShipSelect {
             } else {
                 ui::TEXT
             };
-            ui::text_center(spec.name, rect.x + rect.w * 0.5, rect.y + 42.0, ui::HEADING_SIZE, name_color);
+            ui::text_center(
+                spec.name,
+                rect.x + rect.w * 0.5,
+                rect.y + 42.0,
+                ui::HEADING_SIZE,
+                name_color,
+            );
 
             if !unlocked {
                 ui::text_center(
@@ -177,7 +187,9 @@ impl ShipSelect {
             ui::centered(
                 &format!(
                     "HP {}  |  Bom {}  |  Kecepatan tembak {:.2}x",
-                    spec.max_health, spec.starting_bombs, 1.0 / spec.fire_interval_multiplier
+                    spec.max_health,
+                    spec.starting_bombs,
+                    1.0 / spec.fire_interval_multiplier
                 ),
                 606.0,
                 ui::SMALL_SIZE,
@@ -192,15 +204,24 @@ impl ShipSelect {
 /// Points needed to unlock a hull, as a hint under the lock.
 fn lock_hint(ship: ShipId) -> String {
     match ship {
-        ShipId::Kilat => format!("Selesaikan sektor {}", crate::config::KILAT_UNLOCK_SECTOR + 1),
-        ShipId::Benteng => format!("Selesaikan sektor {}", crate::config::BENTENG_UNLOCK_SECTOR + 1),
+        ShipId::Kilat => format!(
+            "Selesaikan sektor {}",
+            crate::config::KILAT_UNLOCK_SECTOR + 1
+        ),
+        ShipId::Benteng => format!(
+            "Selesaikan sektor {}",
+            crate::config::BENTENG_UNLOCK_SECTOR + 1
+        ),
         ShipId::Platypus => "Selalu tersedia".to_owned(),
     }
 }
 
 /// Speed relative to the fastest hull.
 fn speed_ratio(ship: ShipId) -> f32 {
-    let fastest = SHIPS.iter().map(|hull| hull.spec().speed).fold(0.0, f32::max);
+    let fastest = SHIPS
+        .iter()
+        .map(|hull| hull.spec().speed)
+        .fold(0.0, f32::max);
     ship.spec().speed / fastest
 }
 

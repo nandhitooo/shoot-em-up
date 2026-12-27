@@ -125,6 +125,16 @@ impl Progress {
         changed
     }
 
+    /// Records a run score for `sector` without unlocking anything. Returns
+    /// true when the stored best improved.
+    pub fn record_score(&mut self, sector: usize, score: u32) -> bool {
+        if sector >= config::SECTOR_COUNT || score <= self.best_scores[sector] {
+            return false;
+        }
+        self.best_scores[sector] = score;
+        true
+    }
+
     /// Clears the campaign back to its initial state.
     pub fn reset(&mut self) {
         *self = Self::default();
@@ -165,8 +175,7 @@ fn parse_progress(text: &str) -> Progress {
             other => {
                 if let Some(number) = other.strip_prefix("best")
                     && let Ok(index) = number.parse::<usize>()
-                    && index >= 1
-                    && index <= config::SECTOR_COUNT
+                    && (1..=config::SECTOR_COUNT).contains(&index)
                     && let Ok(score) = value.parse::<u32>()
                 {
                     progress.best_scores[index - 1] = score;
@@ -283,7 +292,10 @@ mod tests {
         let mut progress = Progress::default();
 
         assert!(progress.record_clear(0, 900));
-        assert!(!progress.record_clear(0, 400), "a worse run changes nothing");
+        assert!(
+            !progress.record_clear(0, 400),
+            "a worse run changes nothing"
+        );
         assert!(progress.record_clear(0, 1200));
 
         assert_eq!(progress.best_scores[0], 1200);
@@ -292,11 +304,16 @@ mod tests {
     #[test]
     fn clearing_the_last_sector_does_not_unlock_a_seventh() {
         let mut progress = Progress::default();
+        // The last sector can only be played once it has been reached.
+        progress.unlocked_sectors[5] = true;
 
         progress.record_clear(5, 100);
 
         assert_eq!(progress.unlocked_sectors.len(), 6);
-        assert!(progress.sector_unlocked(5));
+        assert!(
+            progress.sector_unlocked(5),
+            "the last sector stays open after its clear"
+        );
     }
 
     #[test]

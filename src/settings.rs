@@ -234,10 +234,12 @@ mod tests {
         assert_eq!(Difficulty::Normal.bullet_speed_multiplier(), 1.0);
         assert_eq!(Difficulty::Normal.boss_health_multiplier(), 1.0);
         assert!(
-            Difficulty::Easy.bullet_speed_multiplier() < Difficulty::Normal.bullet_speed_multiplier()
+            Difficulty::Easy.bullet_speed_multiplier()
+                < Difficulty::Normal.bullet_speed_multiplier()
         );
         assert!(
-            Difficulty::Hard.bullet_speed_multiplier() > Difficulty::Normal.bullet_speed_multiplier()
+            Difficulty::Hard.bullet_speed_multiplier()
+                > Difficulty::Normal.bullet_speed_multiplier()
         );
         assert_eq!(
             Difficulty::Easy.boss_health_multiplier(),

@@ -1,6 +1,7 @@
 /target
 .freebuff/
 /highscore.txt
+/progress.txt
 /settings.txt
 
 platypus-rs.xml

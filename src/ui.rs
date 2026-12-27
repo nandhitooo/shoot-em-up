@@ -68,10 +68,7 @@ impl Viewport {
     /// Maps a window-space point (mouse) into logical coordinates.
     pub fn to_logical(self, point: Vec2) -> Vec2 {
         let scale = self.scale.max(0.000_1);
-        vec2(
-            (point.x - self.x) / scale,
-            (point.y - self.y) / scale,
-        )
+        vec2((point.x - self.x) / scale, (point.y - self.y) / scale)
     }
 }
 
@@ -133,7 +130,14 @@ pub fn panel(rect: Rect, alpha: f32) {
         rect.h,
         with_alpha(PANEL, PANEL.a * alpha),
     );
-    draw_rectangle_lines(rect.x, rect.y, rect.w, rect.h, 2.0, with_alpha(PANEL_EDGE, alpha));
+    draw_rectangle_lines(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        2.0,
+        with_alpha(PANEL_EDGE, alpha),
+    );
 
     let corner = 14.0;
     let mark = with_alpha(ACCENT, alpha * 0.8);
@@ -164,7 +168,13 @@ pub fn title(text: &str, y: f32, time: f32) {
     let bob = (time * 1.6).sin() * 2.0;
     let glow = 0.18 + ((time * 2.2).sin() * 0.5 + 0.5) * 0.16;
 
-    text_center(text, width() * 0.5, y + bob, TITLE_SIZE, with_alpha(ACCENT, glow));
+    text_center(
+        text,
+        width() * 0.5,
+        y + bob,
+        TITLE_SIZE,
+        with_alpha(ACCENT, glow),
+    );
     text_center(text, width() * 0.5, y + bob, TITLE_SIZE, ACCENT);
     text_center(
         text,
@@ -228,7 +238,13 @@ pub fn menu_row(rect: Rect, label: &str, selected: bool, enabled: bool, time: f3
 /// the fill, used for the low-health warning.
 pub fn bar(rect: Rect, ratio: f32, fill: Color, pulse: f32) {
     let ratio = ratio.clamp(0.0, 1.0);
-    draw_rectangle(rect.x, rect.y, rect.w, rect.h, Color::new(0.02, 0.03, 0.06, 0.9));
+    draw_rectangle(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        Color::new(0.02, 0.03, 0.06, 0.9),
+    );
     if ratio > 0.0 {
         let lit = Color::new(
             (fill.r * (1.0 + pulse * 0.4)).min(1.0),
@@ -245,7 +261,14 @@ pub fn bar(rect: Rect, ratio: f32, fill: Color, pulse: f32) {
             with_alpha(Color::new(1.0, 1.0, 1.0, 1.0), 0.25),
         );
     }
-    draw_rectangle_lines(rect.x, rect.y, rect.w, rect.h, 1.5, with_alpha(PANEL_EDGE, 1.0));
+    draw_rectangle_lines(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        1.5,
+        with_alpha(PANEL_EDGE, 1.0),
+    );
 }
 
 /// Footer hint line, centred near the bottom safe margin.

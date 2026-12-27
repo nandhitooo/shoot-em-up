@@ -28,7 +28,7 @@ pub enum PauseChoice {
 /// Pause overlay.
 #[derive(Default)]
 pub struct Paused {
-    selected: usize,
+    pub(crate) selected: usize,
     /// Option waiting for a yes/no answer.
     confirm: Option<usize>,
 }
@@ -116,7 +116,13 @@ impl Paused {
 
         if let Some(option) = self.confirm {
             let dialog = Rect::new(390.0, 250.0, 500.0, 210.0);
-            draw_rectangle(0.0, 0.0, ui::width(), ui::height(), Color::new(0.0, 0.0, 0.0, 0.55));
+            draw_rectangle(
+                0.0,
+                0.0,
+                ui::width(),
+                ui::height(),
+                Color::new(0.0, 0.0, 0.0, 0.55),
+            );
             ui::panel(dialog, 1.0);
             ui::text_center(
                 "YAKIN?",
@@ -183,8 +189,10 @@ mod tests {
 
     #[test]
     fn destructive_options_ask_before_acting() {
-        let mut paused = Paused::default();
-        paused.selected = DESTRUCTIVE[0];
+        let mut paused = Paused {
+            selected: DESTRUCTIVE[0],
+            ..Default::default()
+        };
 
         assert_eq!(
             paused.update(&Input::default().with_confirm()),
@@ -203,8 +211,10 @@ mod tests {
 
     #[test]
     fn confirming_a_destructive_option_acts() {
-        let mut paused = Paused::default();
-        paused.selected = DESTRUCTIVE[1];
+        let mut paused = Paused {
+            selected: DESTRUCTIVE[1],
+            ..Default::default()
+        };
 
         paused.update(&Input::default().with_confirm());
         let choice = paused.update(&Input::default().with_confirm());

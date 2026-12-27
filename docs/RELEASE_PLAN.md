@@ -133,6 +133,12 @@
 - Tests changed on purpose: `the_first_three_bosses_attack_differently` became model/plan/hitbox tests (sectors 4-6 are real bosses now), `boss_stations_keep_the_hitbox_on_screen` reads each boss's own height, and the playing boss tests now wait out the phase-change invulnerability and the death sequence.
 - Verification: fmt clean, clippy `-D warnings` clean, 147 tests, release build clean.
 
+### Task 6 — UI/UX (in progress)
+- Screens written: main menu, ship select, sector select, pause menu, level complete with rank, game over stats, ending, settings; HUD and tutorial hints; letterbox scaling in `ui::viewport`.
+- Wiring repair: `Playing::won`, `Progress::record_score`, the pause menu's selected row and the game-loop handling of a cleared sector were connected so the tree builds and the suite runs again. `Game::ship`, `select_ship` and `progress` are now used by the draw and ship-select paths; `ui::hint` and `config::HUD_FONT_SIZE` are used by the main menu and the FPS line.
+- Tests changed on purpose: `defeating_a_boss_opens_the_next_sector` now expects the result to reach the level-complete screen and calls `start_next_sector` itself (sector advance moved out of `Playing`); `clearing_the_last_sector_wins_the_run` expects the queued final result and the `LevelClear` jingle instead of a `GameOver` return (the ending screen takes over); `clearing_the_last_sector_does_not_unlock_a_seventh` unlocks the last sector before clearing it (a sector can only be cleared after it is reached).
+- Verification: fmt clean, clippy `-D warnings` clean, 206 tests, release build clean.
+
 ### Task 5 — Graphics + audio polish (done)
 - New `src/vfx.rs`: a fixed pool of `MAX_PARTICLES = 600` particles (swap-remove retire, deterministic jitter, no allocation while spawning or updating) plus a 32-slot popup pool. Spawning past the cap drops the particle instead of growing the pool.
 - Particle styles: fading trail dots, muzzle flashes, impact sparks, tumbling debris shards and expanding smoke. The whole pool draws as one pre-sized mesh in a single draw call.

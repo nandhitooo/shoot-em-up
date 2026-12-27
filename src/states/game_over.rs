@@ -4,7 +4,7 @@ use macroquad::prelude::*;
 
 use crate::input::{Action, Input};
 use crate::render3d;
-use crate::states::{level_complete::format_time, State};
+use crate::states::{State, level_complete::format_time};
 use crate::ui;
 
 /// What a finished run did, shown on the results screen.
@@ -123,7 +123,11 @@ impl GameOver {
         let stats = [
             (
                 "Sektor",
-                format!("{} / {}", self.summary.sector + 1, crate::config::SECTOR_COUNT),
+                format!(
+                    "{} / {}",
+                    self.summary.sector + 1,
+                    crate::config::SECTOR_COUNT
+                ),
             ),
             ("Musuh Hancur", format!("{}", self.summary.kills)),
             ("Kerusakan", format!("{}", self.summary.damage)),
@@ -142,10 +146,10 @@ impl GameOver {
             );
         }
 
-        for index in 0..OPTIONS.len() {
+        for (index, option) in OPTIONS.iter().enumerate() {
             ui::menu_row(
                 option_rect(index),
-                OPTIONS[index],
+                option,
                 index == self.selected,
                 true,
                 time,

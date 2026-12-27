@@ -126,7 +126,7 @@ impl SectorSelect {
 
             let number_color = if unlocked { ui::ACCENT } else { ui::DANGER };
             draw_text(
-                &format!("{}", index + 1),
+                format!("{}", index + 1),
                 rect.x + 20.0,
                 rect.y + 48.0,
                 40.0,
@@ -137,7 +137,11 @@ impl SectorSelect {
                 rect.x + 20.0,
                 rect.y + 86.0,
                 ui::BODY_SIZE,
-                if unlocked { ui::TEXT } else { ui::with_alpha(ui::MUTED, 0.7) },
+                if unlocked {
+                    ui::TEXT
+                } else {
+                    ui::with_alpha(ui::MUTED, 0.7)
+                },
             );
 
             if unlocked {
@@ -149,7 +153,7 @@ impl SectorSelect {
                     ui::MUTED,
                 );
                 draw_text(
-                    &format!("{best}"),
+                    format!("{best}"),
                     rect.x + 20.0,
                     rect.y + 162.0,
                     ui::BODY_SIZE,
@@ -164,7 +168,7 @@ impl SectorSelect {
                     ui::DANGER,
                 );
                 draw_text(
-                    &format!("Selesaikan sektor {}", index),
+                    format!("Selesaikan sektor {}", index),
                     rect.x + 20.0,
                     rect.y + 166.0,
                     ui::SMALL_SIZE,
@@ -186,9 +190,16 @@ impl SectorSelect {
                     1.0,
                 ),
             );
-            draw_rectangle_lines(rect.x + rect.w - 74.0, rect.y + 22.0, 52.0, 52.0, 2.0, ui::PANEL_EDGE);
+            draw_rectangle_lines(
+                rect.x + rect.w - 74.0,
+                rect.y + 22.0,
+                52.0,
+                52.0,
+                2.0,
+                ui::PANEL_EDGE,
+            );
             draw_text(
-                &format!("{} musuh", sector.waves.len()),
+                format!("{} musuh", sector.waves.len()),
                 rect.x + 20.0,
                 rect.y + 200.0,
                 ui::SMALL_SIZE,
@@ -210,12 +221,7 @@ fn step(selected: usize, delta: i32) -> usize {
 fn card_rect(index: usize) -> Rect {
     let column = (index % 3) as f32;
     let row = (index / 3) as f32;
-    Rect::new(
-        100.0 + column * 366.0,
-        150.0 + row * 236.0,
-        330.0,
-        210.0,
-    )
+    Rect::new(100.0 + column * 366.0, 150.0 + row * 236.0, 330.0, 210.0)
 }
 
 #[cfg(test)]

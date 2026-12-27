@@ -190,7 +190,13 @@ impl SettingsMenu {
         ui::footer("W/S: pilih  |  A/D ubah  |  Enter: konfirmasi  |  Esc: kembali");
 
         if self.confirming_reset {
-            draw_rectangle(0.0, 0.0, ui::width(), ui::height(), Color::new(0.0, 0.0, 0.0, 0.6));
+            draw_rectangle(
+                0.0,
+                0.0,
+                ui::width(),
+                ui::height(),
+                Color::new(0.0, 0.0, 0.0, 0.6),
+            );
             let dialog = Rect::new(390.0, 258.0, 500.0, 204.0);
             ui::panel(dialog, 1.0);
             ui::text_center(
@@ -277,8 +283,10 @@ mod tests {
 
     #[test]
     fn the_left_key_lowers_the_sfx_volume() {
-        let mut menu = SettingsMenu::default();
-        menu.selected = 1;
+        let mut menu = SettingsMenu {
+            selected: 1,
+            ..Default::default()
+        };
         let mut settings = Settings::default();
         let before = settings.sfx_volume;
 
@@ -293,8 +301,10 @@ mod tests {
 
     #[test]
     fn the_difficulty_row_cycles_through_all_three() {
-        let mut menu = SettingsMenu::default();
-        menu.selected = 4;
+        let mut menu = SettingsMenu {
+            selected: 4,
+            ..Default::default()
+        };
         let mut settings = Settings::default();
         assert_eq!(settings.difficulty, Difficulty::Normal);
 
@@ -315,8 +325,10 @@ mod tests {
 
     #[test]
     fn resetting_the_campaign_asks_first() {
-        let mut menu = SettingsMenu::default();
-        menu.selected = 5;
+        let mut menu = SettingsMenu {
+            selected: 5,
+            ..Default::default()
+        };
         let mut settings = Settings::default();
 
         assert_eq!(

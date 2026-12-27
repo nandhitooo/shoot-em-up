@@ -120,13 +120,12 @@ impl MainMenu {
         );
 
         // Campaign state, top left.
-        draw_text(
-            &format!("SEKTOR TERBUKA  {}/{}", progress.highest_unlocked_sector() + 1, crate::config::SECTOR_COUNT),
-            ui::SAFE_MARGIN,
-            ui::SAFE_MARGIN + 18.0,
-            ui::SMALL_SIZE,
-            ui::MUTED,
+        let campaign = format!(
+            "SEKTOR TERBUKA  {}/{}",
+            progress.highest_unlocked_sector() + 1,
+            crate::config::SECTOR_COUNT
         );
+        ui::hint(&campaign, ui::SAFE_MARGIN, ui::SAFE_MARGIN + 18.0);
 
         for (index, option) in OPTIONS.iter().enumerate() {
             ui::menu_row(
@@ -180,8 +179,10 @@ mod tests {
 
     #[test]
     fn enter_confirms_the_highlighted_entry() {
-        let mut menu = MainMenu::default();
-        menu.selected = 2;
+        let mut menu = MainMenu {
+            selected: 2,
+            ..Default::default()
+        };
 
         let choice = menu.update(0.0, &crate::input::Input::default().with_confirm());
 

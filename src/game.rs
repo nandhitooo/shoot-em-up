@@ -3,6 +3,8 @@
 //! This module contains no rendering or engine calls: [`Game::update`] is pure
 //! logic, [`Game::draw`] is presentation, and `main` glues them together.
 
+use macroquad::prelude::{Color, draw_rectangle};
+
 use crate::audio::{MusicTrack, Sfx};
 use crate::config::{FIXED_DT, MAX_FRAMES_PER_TICK};
 use crate::entities::player::ShipId;
@@ -166,7 +168,7 @@ impl Game {
             },
             State::ShipSelect => match self.ship_select.update(dt, input, &self.progress) {
                 crate::states::ship_select::ShipChoice::Pick(ship) => {
-                    self.ship = ship;
+                    self.select_ship(ship);
                     next = Some(State::MainMenu);
                 }
                 crate::states::ship_select::ShipChoice::Back => next = Some(State::MainMenu),
@@ -249,7 +251,7 @@ impl Game {
             State::Boot => self.boot.draw(alpha),
             State::MainMenu => self
                 .main_menu
-                .draw(self.high_score, self.ship, &self.progress),
+                .draw(self.high_score, self.ship(), self.progress()),
             State::ShipSelect => self.ship_select.draw(&self.progress),
             State::SectorSelect => self.sector_select.draw(&self.progress),
             State::Settings => self.settings_menu.draw(&self.settings),
@@ -341,18 +343,14 @@ impl Game {
                 State::LevelComplete => {}
                 // Retry or a new run: a fresh run from the starting sector.
                 State::GameOver => {
-                    self.playing = Playing::at_level(
-                        self.start_sector,
-                        self.ship,
-                        self.settings.difficulty,
-                    );
+                    self.playing =
+                        Playing::at_level(self.start_sector, self.ship, self.settings.difficulty);
                 }
                 _ => {
-                    let sector = start_sector
-                        .unwrap_or_else(|| self.progress.highest_unlocked_sector());
+                    let sector =
+                        start_sector.unwrap_or_else(|| self.progress.highest_unlocked_sector());
                     self.start_sector = sector;
-                    self.playing =
-                        Playing::at_level(sector, self.ship, self.settings.difficulty);
+                    self.playing = Playing::at_level(sector, self.ship, self.settings.difficulty);
                 }
             },
             State::Paused => self.paused = Paused::default(),
@@ -500,7 +498,11 @@ mod tests {
         assert_eq!(game.state, State::Settings);
 
         game.update(FIXED_DT, &Input::with_pressed(&[Action::Pause]));
-        assert_eq!(game.state, State::Paused, "settings return to the pause menu");
+        assert_eq!(
+            game.state,
+            State::Paused,
+            "settings return to the pause menu"
+        );
     }
 
     #[test]
@@ -516,20 +518,22 @@ mod tests {
             ShipId::Platypus,
             crate::settings::Difficulty::Normal,
         );
-        game.playing
-            .queue_level_result_for_test(LevelResult {
-                sector: 0,
-                name: "NEBULA FAJAR",
-                score: 900,
-                kills: 4,
-                damage: 10,
-                time: 30.0,
-                last: false,
-            });
+        game.playing.queue_level_result_for_test(LevelResult {
+            sector: 0,
+            name: "NEBULA FAJAR",
+            score: 900,
+            kills: 4,
+            damage: 10,
+            time: 30.0,
+            last: false,
+        });
 
         game.update(FIXED_DT, &Input::default());
 
         assert_eq!(game.state, State::LevelComplete);
-        assert!(game.progress.sector_unlocked(1), "clearing unlocks the next sector");
+        assert!(
+            game.progress.sector_unlocked(1),
+            "clearing unlocks the next sector"
+        );
     }
 }
